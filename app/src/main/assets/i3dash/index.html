@@ -107,7 +107,7 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .turn .i{font:600 21px var(--f-b)}
 .eta{position:absolute;left:12px;bottom:12px;display:flex;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 14px}
 .eta b{display:block;font:600 30px var(--f-d);line-height:1.05}
-.puck{position:absolute;left:50%;top:72%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);display:grid;place-items:center;z-index:5}
+.puck{position:absolute;left:50%;top:75%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);display:grid;place-items:center;z-index:5}
 .puck i{width:26px;height:26px;border-radius:50%;background:#1660d0;display:grid;place-items:center}
 .puck svg{width:15px;height:15px;fill:#fff}
 .mapmsg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--muted);font-size:18px;text-align:center;max-width:70%}
@@ -145,6 +145,11 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .tgrid{--art:118px;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--art) + 22px),1fr));gap:4px 8px;align-content:start;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .tgrid::-webkit-scrollbar,.erows::-webkit-scrollbar{display:none}
 /* the Music top level: compact chips with a picture on the left, like a streaming app's home */
+.tgrid.big{--art:112px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 10px;align-content:center}
+.tgrid.big .tile{display:grid;grid-template-columns:var(--art) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:12px;row-gap:3px;align-items:center;padding:8px}
+.tgrid.big .tile .ta{grid-row:1/-1;margin:0}
+.tgrid.big .tile .tt{grid-row:2;grid-column:2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:21px}
+.tgrid.big .tile .ts{grid-row:3;grid-column:2;margin-top:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;align-content:start;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{display:flex;align-items:center;gap:12px;min-width:0;border-radius:11px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:6px 12px 6px 6px;height:76px;box-sizing:border-box}
@@ -410,12 +415,12 @@ function drawPanel(){
   }else if(p==='Music'){
     const m=D.media,art=artUrl||'';
     if(!m||!m.title){el.innerHTML=`<div class="frost"><h2>Music</h2><div style="color:var(--soft);font-size:18px">${D.mediaPermission===false?'Open the i3D app on your phone and finish the setup list to show what is playing.':'Nothing playing.'}</div>
-      <div style="color:var(--muted);font-size:17px">Press the knob to choose an app and a playlist.</div></div>`;return}
+      <div style="color:var(--muted);font-size:17px">Press the knob for radio, podcasts and the music apps on your phone.</div></div>`;return}
     const pct=m.dur>0?Math.min(100,m.pos/m.dur*100):0;
     el.innerHTML=`<div class="frost"><div class="src"><i class="${m.playing?'':'p'}"></i>${esc(m.app||'Music')} · ${m.playing?'Playing':'Paused'}</div>
       <div class="mus">${art?`<img src="${art}" alt="">`:'<img alt="">'}<div style="min-width:0"><div class="t">${esc(m.title)}</div><div class="a">${esc(m.artist||'')}</div><div class="al">${esc(m.album||'')}</div></div></div>
       ${m.dur>0?`<div><div class="prog"><b style="width:${pct.toFixed(1)}%"></b></div><div class="times"><span>${mmss(m.pos)}</span><span>${mmss(m.dur)}</span></div></div>`:''}
-      <div class="hint"><b style="color:var(--hi)">Press the knob</b> to pause, skip or choose a playlist</div></div>`;
+      <div class="hint"><b style="color:var(--hi)">Press the knob</b> to pause, skip or choose something else</div></div>`;
   }else if(p==='Call'){
     const d=menuData(),people=d.contacts.concat(d.recentCalls.filter(r=>!knows(d.contacts,r.number)).map(r=>Object.assign({note:'recent'},r))).slice(0,5);
     const rows=people.length?people.map(x=>`<div class="al-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="al-t">${esc(x.name)}</div><div class="al-app">${(x.numbers||[]).length>1?x.numbers.length+' numbers':esc(x.note||'')}</div></div>`).join(''):
@@ -755,8 +760,11 @@ function batteryMenu(){
   openMenu('Battery',it,1);
 }
 function navMenu(){
-  const d=menuData(true),it=start(),first=it.length;
-  if(route)it.push({label:'Stop navigation',act(){stopNav();closeMenu()}},{label:'Recalculate route',act(){window.i3recalc();closeMenu()}});
+  const d=menuData(true),it=start(),first=it.length,m=D.media;
+  // during a route the first choice just goes back to the map, so a stray press can't end the route
+  if(route)it.push({label:'Back to the map',note:route.name?'to '+route.name:'',act:closeMenu});
+  if(m&&m.title)it.push({label:'Now playing',note:m.title,act(){nowMenu(navMenu)}});
+  if(route)it.push({label:'Recalculate route',act(){window.i3recalc();closeMenu()}},{label:'Stop navigation',act(){stopNav();closeMenu()}});
   d.places.forEach(p=>it.push({label:p.name,note:'saved',act(){goTo(p)}}));
   it.push({label:'Speak a place',note:'voice',act(){hear('place')}});
   const ev=D.event;
@@ -830,26 +838,33 @@ window.i3toast=t=>toast(t);
 let phoneApps=null;       // the phone's music apps, as last listed by the phone
 function musicMenu(sel){musicTop(sel);N.musicOpen()}
 function musicTop(sel){
-  const favs=store.get('radio.favs',[]),subs=store.get('pod.subs',[]);
-  const it=[{label:'‹ Home',icon:'Home',group:'Choose in the car',act:goHome},
+  const favs=store.get('radio.favs',[]),subs=store.get('pod.subs',[]),m=D.media;
+  const it=[{label:'‹ Home',icon:'Home',act:goHome},
     {label:'Radio',icon:'Radio',note:favs.length?favs.length+' saved':'Near you & UK',act:()=>radioMenu()},
     {label:'Podcasts',icon:'Podcast',note:subs.length?subs.length+' shows':'UK top shows',act:()=>podcastMenu()}];
+  // the phone's own music apps only when i3D is allowed to see and control them
+  if(D.mediaPermission!==false&&phoneApps&&phoneApps.length)
+    it.push({label:'Phone apps',icon:'Music',note:phoneApps.length+' apps',act:()=>phoneAppsMenu()});
+  // what's playing sits bottom left: there to go back to, but not the first thing offered
+  if(m&&m.title)it.push({label:'Now playing',icon:m.playing?'Play':'Pause',art:artUrl||'',note:m.title,bl:1,act:()=>nowMenu(()=>musicMenu())});
   if(menuData().videos.length)it.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
-  const grp=moving()?'Pull over to choose these on your phone':'Start on your phone when parked, then control here';
-  if(phoneApps===null)it.push({label:'Finding apps…',icon:'Music',group:grp,dim:1});
-  else if(!phoneApps.length)it.push({label:'No music apps found',icon:'Music',group:grp,dim:1});
-  else phoneApps.forEach((label,i)=>{const name=String(label).replace(/ \(playing\)$/,''),on=/\(playing\)$/.test(label);
-    it.push({label:name,initial:1,group:i?undefined:grp,note:on?'playing now':'on the phone',act(){waiting(name);N.musicPick(i)}})});
-  const m=D.media;
-  if(m&&m.title)it.push({mini:1,label:m.title,act:()=>nowMenu(()=>musicMenu())});
-  openTiles('Music',it,sel==null?1:sel,{top:true});
+  openTiles('Music',it,sel==null?1:sel,{top:true,big:true});
+}
+// Spotify, Amazon Music, BBC Sounds...: they only list their music for apps they approve,
+// so they're started on the phone and controlled from the car
+function phoneAppsMenu(sel){
+  const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(3)}];
+  (phoneApps||[]).forEach((label,i)=>{const name=String(label).replace(/ \(playing\)$/,''),on=/\(playing\)$/.test(label);
+    it.push({label:name,initial:1,note:on?'playing now':moving()?'pull over to choose':'start it on the phone',act(){waiting(name);N.musicPick(i)}})});
+  openTiles('Phone apps',it,sel==null?1:sel,{phone:true,big:true,hint:moving()?'Pull over to choose on your phone, then control it here':'Start one on your phone when parked, then control it here'});
 }
 // the phone answers musicOpen and musicPick here
 window.i3music=function(r){
   if(r.played){if(menu&&menu.wait)closeMenu();toast('Playing');return}
   if(r.top){
     phoneApps=(r.rows||[]).filter(x=>x!=='No music apps found');
-    if(menu&&(menu.top||menu.wait))musicTop(menu.top?menu.sel:undefined);
+    if(menu&&menu.phone)phoneAppsMenu(menu.sel);
+    else if(menu&&(menu.top||menu.wait))musicTop(menu.top?menu.sel:undefined);
     return;
   }
   if(!menu||!menu.wait)return;      // the driver moved on while it was loading
@@ -862,15 +877,22 @@ window.i3music=function(r){
 // radio: ways in first, then saved and recent stations
 const stationTile=(x,group,back)=>({label:x.title,note:x.sub,art:x.art,icon:'Radio',fav:1,group,act(){playItem(x,back)}});
 function radioMenu(sel){
+  const favs=store.get('radio.favs',[]),rec=store.get('radio.recent',[]);
   const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(1)},
     {label:'Speak a station',icon:'Voice',note:'say its name',act(){hear('radio')}},
     {label:'Near you',icon:'Near',note:'local stations',act(){loadList('near',JSON.stringify(pos?{lat:pos[1],lon:pos[0]}:{}),'Near you',radioMenu)}},
     {label:'UK top',icon:'Chart',note:'most played',act(){loadList('uk','','UK top stations',radioMenu)}},
     {label:'Genres',icon:'Tag',note:GENRES.slice(0,3).join(', ')+'…',act:genreMenu}];
-  const first=it.length,favs=store.get('radio.favs',[]),rec=store.get('radio.recent',[]).filter(x=>!favs.some(f=>f.id===x.id));
-  favs.forEach((x,i)=>it.push(stationTile(x,i?undefined:'Your stations',()=>radioMenu())));
-  rec.forEach((x,i)=>it.push(stationTile(x,i?undefined:'Recently played',()=>radioMenu())));
-  openTiles('Radio',it,sel!=null?sel:it.length>first?first:2);
+  if(favs.length)it.push({label:'Your stations',icon:'Heart',note:favs.length+' saved',act:()=>savedList('Your stations','radio.favs',radioMenu)});
+  if(rec.length)it.push({label:'Recently played',icon:'Recents',art:rec[0].art||'',fav:rec[0].kind==='station',note:rec[0].title,act:()=>savedList('Recently played','radio.recent',radioMenu)});
+  openTiles('Radio',it,sel!=null?sel:favs.length?5:2,{big:true});
+}
+// saved or recent stations and episodes, as tiles to play from
+function savedList(title,key,back){
+  const items=store.get(key,[]),again=()=>savedList(title,key,back);
+  const it=[{label:'‹ Back',icon:'Back',act:()=>back()}];
+  items.forEach(x=>it.push(x.kind==='podcast'?showTile(x):x.kind==='episode'?{label:x.title,note:x.show,art:x.art,icon:'Podcast',act(){playItem(x,again)}}:stationTile(x,undefined,again)));
+  openTiles(title,it,1);
 }
 function genreMenu(){
   const it=[{label:'‹ Radio',icon:'Back',act:()=>radioMenu(4)}];
@@ -887,13 +909,13 @@ function follow(show){
   keep('pod.subs',Object.assign({},show,{id:show.feed}),FAV_MAX);toast('Following '+show.title);
 }
 function podcastMenu(sel){
+  const rec=store.get('pod.recent',[]),subs=store.get('pod.subs',[]);
   const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(2)},
     {label:'Speak a show',icon:'Voice',note:'say its name',act(){hear('podcast')}},
     {label:'UK top shows',icon:'Chart',note:'from the charts',act(){loadList('charts','','UK top podcasts',podcastMenu)}}];
-  const first=it.length,rec=store.get('pod.recent',[]),subs=store.get('pod.subs',[]);
-  rec.slice(0,6).forEach((e,i)=>it.push({label:e.title,note:e.show,art:e.art,icon:'Podcast',group:i?undefined:'Continue listening',act(){playItem(e,()=>podcastMenu())}}));
-  subs.forEach((x,i)=>it.push(showTile(x,i?undefined:'Your shows')));
-  openTiles('Podcasts',it,sel!=null?sel:it.length>first?first:2);
+  if(rec.length)it.push({label:'Carry on',icon:'Play',art:rec[0].art||'',note:rec[0].title,act:()=>savedList('Carry on listening','pod.recent',podcastMenu)});
+  if(subs.length)it.push({label:'Your shows',icon:'Heart',note:subs.length+' followed',act:()=>savedList('Your shows','pod.subs',podcastMenu)});
+  openTiles('Podcasts',it,sel!=null?sel:rec.length?3:2,{big:true});
 }
 
 // a list from the phone: stations, shows or episodes. Kept, so Back from the player returns to it
@@ -962,7 +984,7 @@ function tileHtml(it,i){
   const face=it.initial?`<span class="in">${esc(String(it.label).charAt(0).toUpperCase())}</span>`:`<svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Music}</svg>`;
   const img=it.art?`<img class="${it.fav?'fv':''}" src="${esc(it.art)}" alt="" onerror="this.remove()">`:'';
   const prog=it.prog?`<div class="tp"><b style="width:${Math.round(it.prog*100)}%"></b></div>`:'';
-  return `<div class="tile${i===menu.sel?' on':''}${it.dim?' dim':''}"><div class="ta" style="${g}">${face}${img}${prog}</div><div class="tt">${esc(it.label)}</div><div class="ts">${it.note?esc(it.note):'&nbsp;'}</div></div>`;
+  return `<div class="tile${i===menu.sel?' on':''}${it.dim?' dim':''}"${it.bl?' style="grid-column:1;grid-row:2"':''}><div class="ta" style="${g}">${face}${img}${prog}</div><div class="tt">${esc(it.label)}</div><div class="ts">${it.note?esc(it.note):'&nbsp;'}</div></div>`;
 }
 function chipHtml(it,i){
   const h=hue(it.label),g=`--g1:hsl(${h},55%,44%);--g2:hsl(${(h+40)%360},60%,20%)`;
@@ -975,13 +997,13 @@ function miniHtml(i){
 }
 function drawMusicScreen(){
   if(menu.kind==='now'){drawNow();return}
-  const items=menu.items,hint=menu.wait?'loading…':menu.top?'turn to choose · press to open':'turn to choose · press to select';
+  const items=menu.items,hint=menu.hint||(menu.wait?'loading…':menu.top?'turn to choose · press to open':'turn to choose · press to select');
   let body;
   if(menu.rows){
     body=`<div class="erows">${items.map((it,i)=>`<div class="erow${i===menu.sel?' on':''}${it.dim?' dim':''}">${it.art?`<img src="${esc(it.art)}" alt="">`:`<div class="ea"><svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Podcast}</svg></div>`}<div><div class="tt">${esc(it.label)}</div>${it.note?`<div class="ts">${esc(it.note)}</div>`:''}</div></div>`).join('')}</div>`;
   }else{
-    const cell=menu.top?chipHtml:tileHtml;
-    body=`<div class="${menu.top?'chips':'tgrid'}">${items.map((it,i)=>it.mini?'':(it.group?`<div class="glabel">${esc(it.group)}</div>`:'')+cell(it,i)).join('')}</div>`;
+    const cell=tileHtml;
+    body=`<div class="tgrid${menu.big?' big':''}">${items.map((it,i)=>it.mini?'':(it.group?`<div class="glabel">${esc(it.group)}</div>`:'')+cell(it,i)).join('')}</div>`;
     const mi=items.findIndex(x=>x.mini);
     if(mi>=0)body+=miniHtml(mi);
   }
@@ -1198,7 +1220,7 @@ function mapTheme(){
   try{
     if(flatTiles)flatTiles.setUrl(day?FLAT.day:FLAT.night);
     if(map){
-      map.setStyle(day?STYLE.day:STYLE.night);
+      map.setStyle(day?STYLE.day:STYLE.night,{diff:false});
       // if the daylight style never arrives, go back to the dark one that is known to work
       clearTimeout(styleTimer);
       if(day)styleTimer=setTimeout(()=>{try{if(map&&!map.isStyleLoaded()){dayBroken=true;diag('Daylight map did not load, using the dark map');mapTheme()}}catch(e){}},15000);
@@ -1211,6 +1233,7 @@ function addMapLayers(){
   const day=!!dayMap;
   try{
     if(!map.getSource('route'))map.addSource('route',{type:'geojson',data:routeGeo||{type:'FeatureCollection',features:[]}});
+    else if(routeGeo)map.getSource('route').setData(routeGeo);
     if(!map.getLayer('route-casing'))map.addLayer({id:'route-casing',type:'line',source:'route',paint:{'line-color':day?'#ffffff':'#0b3d91','line-width':13},layout:{'line-cap':'round','line-join':'round'}});
     if(!map.getLayer('route'))map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':day?'#1668e3':'#4c93ff','line-width':8},layout:{'line-cap':'round','line-join':'round'}});
   }catch(e){log('route layer: '+e.message)}
@@ -1238,10 +1261,12 @@ function startMap(){
   if(!window.maplibregl){startFlatMap('3D library missing');return}
   if(!webglOk()){startFlatMap('no 3D graphics here');return}
   try{
-    map=new maplibregl.Map({container:'map',style:dayMap?STYLE.day:STYLE.night,center:store.get('lastPos',DEFAULT),zoom:16,pitch:60,bearing:0,
+    map=new maplibregl.Map({container:'map',style:dayMap?STYLE.day:STYLE.night,center:store.get('lastPos',DEFAULT),zoom:16,pitch:60,maxPitch:70,bearing:0,
       interactive:false,attributionControl:{compact:true},fadeDuration:0,preserveDrawingBuffer:true});
     let loaded=false;
     map.on('style.load',()=>{addMapLayers();placeCamera()});
+    // any style change can drop our own layers; put the route line and chargers back
+    map.on('styledata',()=>{try{if(map.isStyleLoaded()&&!map.getLayer('route'))addMapLayers()}catch(e){}});
     map.on('load',()=>{
       loaded=true;
       try{document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');document.querySelector('.maplibregl-ctrl-attrib')?.removeAttribute('open')}catch(e){}
@@ -1261,14 +1286,24 @@ setTimeout(fetchWx,4000);setInterval(fetchWx,15*60000);
 fetch('https://tiles.openfreemap.org/styles/dark',{cache:'no-store'}).then(r=>log('internet ok '+r.status)).catch(e=>diag('No internet from the phone ('+e.message+')'));
 function placeCamera(){
   if(!pos)return;
-  if(flat){flat.setView([pos[1],pos[0]],route?17:16,{animate:false});return}
+  if(flat){flat.setView([pos[1],pos[0]],route?17:16,{animate:false});flat.panBy([0,-flat.getSize().y*0.25],{animate:false});return}   // the car sits low, under the puck
   if(!map)return;
   const h=map.getContainer().clientHeight;
-  map.jumpTo({center:pos,bearing:heading,pitch:60,zoom:route?16.5:16,padding:{top:h*0.45,bottom:0,left:0,right:0}});
+  // driving view: facing the way the car is going, tilted, with the car low in the middle of the screen
+  map.jumpTo({center:pos,bearing:heading,pitch:62,zoom:route||moving()?17:16,padding:{top:h*0.5,bottom:0,left:0,right:0}});
 }
 let lastSaved=0;
+let lastFix=null;
+// compass bearing from one point to another
+function bearingTo(a,b){const r=Math.PI/180,y=Math.sin((b[0]-a[0])*r)*Math.cos(b[1]*r),x=Math.cos(a[1]*r)*Math.sin(b[1]*r)-Math.sin(a[1]*r)*Math.cos(b[1]*r)*Math.cos((b[0]-a[0])*r);return (Math.atan2(y,x)/r+360)%360}
 function onPosition(lat,lon,hd){
-  pos=[lon,lat];
+  const p=[lon,lat];
+  // the car doesn't always say which way it's facing: work it out from the last 10 m or more of driving
+  if(hd==null||isNaN(hd)){
+    if(!lastFix)lastFix=p;
+    else if(hav(lastFix,p)>10){heading=bearingTo(lastFix,p);lastFix=p}
+  }else lastFix=p;
+  pos=p;
   fetchLimit();fetchChargers();
   if(hd!=null&&!isNaN(hd))heading=((hd%360)+360)%360; // already turned into a compass bearing on the phone
   placeCamera();
@@ -1288,14 +1323,15 @@ async function routeTo(lat,lon){
     for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+hav(coords[i-1],coords[i]));
     const steps=[];let acc=0;for(const leg of rt.legs)for(const s of leg.steps){steps.push({at:acc,s});acc+=s.distance}
     const scale=cum[cum.length-1]/(acc||1);steps.forEach(x=>x.at*=scale);
-    route={coords,cum,steps,total:cum[cum.length-1],dur:rt.duration,dest:[lon,lat],idx:0,along:0,off:0};spoken={};
+    route={coords,cum,steps,total:cum[cum.length-1],dur:rt.duration,dest:[lon,lat],idx:0,along:0,off:0,name:routeName};spoken={};
     routeGeo={type:'Feature',geometry:rt.geometry};
     map&&map.getSource('route')&&map.getSource('route').setData(routeGeo);
     flatRoute&&flatRoute.setLatLngs(coords.map(c=>[c[1],c[0]]));
     $('#turn').hidden=false;$('#eta').hidden=false;navUpdate();
   }catch(e){log('route failed '+e.message);N.speak('Sorry, I could not find a route');}
 }
-window.i3navigate=(lat,lon,name)=>{home=false;page=PAGES.indexOf('Map');showPage();routeTo(lat,lon);if(name)N.speak('Navigating to '+name)};
+let routeName='';
+window.i3navigate=(lat,lon,name)=>{home=false;page=PAGES.indexOf('Map');showPage();routeName=name||'';routeTo(lat,lon);if(name)N.speak('Navigating to '+name)};
 window.i3recalc=()=>{if(route)routeTo(route.dest[1],route.dest[0])};
 window.i3stopNav=()=>{route=null;routeGeo=null;$('#turn').hidden=true;$('#eta').hidden=true;map&&map.getSource('route')&&map.getSource('route').setData({type:'FeatureCollection',features:[]});flatRoute&&flatRoute.setLatLngs([]);placeCamera()};
 function project(p){

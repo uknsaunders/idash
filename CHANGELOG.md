@@ -3,6 +3,16 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 23 November 2026, simpler music and a driving view
+
+- **Music is a few big tiles:** Radio, Podcasts and Phone apps, with Now playing at the bottom left (showing its picture). Each one opens to a short list of its own: Radio has Speak a station, Near you, UK top, Genres, then Your stations and Recently played once you have some; Podcasts has Speak a show, UK top shows, then Carry on and Your shows. The phone's own music apps sit under Phone apps, and that tile only appears once the phone has given permission to see them.
+- **"Nothing playing" while a station played:** the car now hears about i3D's own radio and podcasts straight from its player, so Now playing and the Music panel beside the map show the station or episode, with its picture.
+- **The route line stays:** the Navigate menu used to open with Stop navigation highlighted, so a quick press to get back to the map ended the route. It now opens on Back to the map. The route line is also put back if the map's day and night colours change.
+- **Now playing from navigation:** during a route, the Navigate menu has Now playing as its second choice.
+- **Driving view:** the map faces the way the car is moving, tilted, with the car low in the middle of the screen. If the car doesn't send a heading, it is worked out from the last 10 metres of driving.
+- **Search and voice write to the connection log:** typing a destination with the knob now waits until you pause and have at least three letters, and each search, and each time the microphone hears something (or fails to), goes in the connection log, to find out why these haven't worked in the car.
+- Not yet tried in the car.
+
 ## 17 November 2026, one connection at a time
 
 - **The check connection closes once the car is found:** the connection log showed the car accepting the first sign-in, then the link through MyBMW locking up as soon as a second connection opened beside it. The check that finds the car now closes its own connection straight away, and watches the link by whether its port is still open (every 15 seconds) instead of keeping a signed-in connection.

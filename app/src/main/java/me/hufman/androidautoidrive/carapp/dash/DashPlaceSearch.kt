@@ -25,7 +25,13 @@ class DashPlaceSearch(private val locationProvider: CarLocationProvider,
 
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+	// the letter wheel asks again with every letter: wait for a pause, and only look up the latest words
+	@Volatile private var latestQuery = ""
+
 	override fun searchLocationsAsync(query: String): Deferred<List<MapResult>> = scope.async {
+		latestQuery = query
+		kotlinx.coroutines.delay(700)
+		if (query != latestQuery || query.trim().length < 3) return@async emptyList<MapResult>()
 		try {
 			val here = locationProvider.currentLocation
 			val near = here?.let { Pair(it.latitude, it.longitude) } ?: DashStore.homeArea(context)
@@ -43,7 +49,9 @@ class DashPlaceSearch(private val locationProvider: CarLocationProvider,
 				if (CHARGER_WORDS.containsMatchIn(text) && near != null) {
 					found.addAll(DashDestinations.chargers(near.first, near.second).take(8))
 				} else {
-					found.addAll(DashDestinations.resolve(text, near).items)
+					val result = DashDestinations.resolve(text, near)
+					me.hufman.androidautoidrive.ConnectionLog.event("Letter wheel search \"$text\": ${result.items.size} found" + (result.error?.let { " - $it" } ?: ""))
+					found.addAll(result.items)
 				}
 			}
 			calls + found.map { place ->
@@ -53,6 +61,7 @@ class DashPlaceSearch(private val locationProvider: CarLocationProvider,
 			}
 		} catch (e: Exception) {
 			Log.w(TAG, "Search failed for $query", e)
+			me.hufman.androidautoidrive.ConnectionLog.problem("Letter wheel search \"$query\" failed: $e".take(200))
 			emptyList()
 		}
 	}

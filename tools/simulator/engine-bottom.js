@@ -40,7 +40,8 @@ function tick(){
     media:ownMedia||(showMusic?{title:t[0],artist:t[1],album:t[2],app:APPS[sim.app],playing:sim.playing,pos:sim.posMs,dur:1800000}:null),
     notes:sim.access?sim.notes:null,call:call,missed:sim.contacts?sim.missed:0,
     event:{title:'Dentist',where:'Gorey Dental Practice, Gorey Village, Jersey',begin:Date.now()+2*3600000}});
-  const wantArt=own?-2:showMusic?sim.track:-1;if(wantArt!==lastArt){lastArt=wantArt;window.i3art(showMusic?art(t[3]):'')}
+  // like the phone: i3D's own radio or podcast sends its own picture
+  const wantArt=own?'own|'+oi.id:showMusic?sim.track:-1;if(wantArt!==lastArt){lastArt=wantArt;window.i3art(own?oi.art||'':showMusic?art(t[3]):'')}
   ['mapmsg','diag'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
   try{drawMap()}catch(e){}
   post('state',{screen:home?'Home screen':(TITLES[PAGES[page]]||PAGES[page]),list:menu?menu.title:'',day:document.body.classList.contains('daymap'),route:!!route,call:sim.call?(sim.call.ongoing?'on':'ringing'):'',playing:sim.playing&&sim.music,music:sim.music,notes:sim.notes.length});

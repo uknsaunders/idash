@@ -687,6 +687,9 @@ class DashController(val context: Context,
 	private var recognizer: android.speech.SpeechRecognizer? = null
 
 	private fun heard(kind: String, text: String, problem: String?) {
+		// i3D: voice results go in the connection log, so a voice search that fails in the car can be looked into
+		if (problem != null) me.hufman.androidautoidrive.ConnectionLog.problem("Voice ($kind): $problem")
+		else me.hufman.androidautoidrive.ConnectionLog.event("Voice ($kind) heard \"$text\"")
 		js("window.i3heard && window.i3heard(${JSONObject.quote(kind)}, ${JSONObject.quote(text)}, ${if (problem == null) "null" else JSONObject.quote(problem)})")
 	}
 
@@ -749,11 +752,13 @@ class DashController(val context: Context,
 				DashDestinations.w3wKey = DashStore.w3wKey(context)
 				val saved = DashStore.places(context).filter { it.name.equals(text.trim(), ignoreCase = true) }
 				val result = if (saved.isNotEmpty()) ResolveResult(saved) else DashDestinations.resolve(text, near)
+				me.hufman.androidautoidrive.ConnectionLog.event("Place search \"$text\": ${result.items.size} found" + (result.error?.let { " - $it" } ?: ""))
 				result.items.take(6).forEach {
 					items.put(JSONObject().put("name", it.name).put("detail", it.detail ?: "").put("lat", it.lat).put("lon", it.lon))
 				}
 				json.put("error", result.error ?: JSONObject.NULL)
 			} catch (e: Exception) {
+				me.hufman.androidautoidrive.ConnectionLog.problem("Place search \"$text\" failed: $e".take(200))
 				json.put("error", "Couldn't look that up")
 			}
 			json.put("items", items)
@@ -846,14 +851,47 @@ class DashController(val context: Context,
 
 	private fun readMedia() {
 		val manager = context.getSystemService(MediaSessionManager::class.java) ?: return
+		// without notification access the phone's other music apps can't be seen, but i3D's own player still can
+		var permitted = true
 		val controllers: List<MediaController> = try {
 			manager.getActiveSessions(ComponentName(context, NotificationListenerServiceImpl::class.java))
 		} catch (e: SecurityException) {
-			data["mediaPermission"] = false
-			data["media"] = JSONObject.NULL
+			permitted = false
+			emptyList()
+		}
+		data["mediaPermission"] = permitted
+		// i3D's own radio/podcast player: described from the player itself, not from its media session,
+		// which Android doesn't always list. It wins unless another app is playing while it's paused.
+		val ownPlayer = audio
+		val ownItem0 = ownPlayer?.current
+		val othersPlaying = controllers.any { it.packageName != context.packageName && it.playbackState?.state == PlaybackState.STATE_PLAYING }
+		if (ownPlayer != null && ownItem0 != null && (ownPlayer.isPlaying || !othersPlaying)) {
+			mediaIsOwn = true
+			mediaController = null
+			val live = ownItem0.optString("kind") == "station"
+			val (at, length) = ownPlayer.progress()
+			val media = JSONObject()
+			media.put("title", ownItem0.optString("title"))
+			media.put("artist", ownPlayer.nowLine ?: if (live) ownItem0.optString("sub") else ownItem0.optString("show", ownItem0.optString("sub")))
+			media.put("album", "")
+			media.put("app", if (live) "Radio" else "Podcast")
+			media.put("playing", ownPlayer.isPlaying)
+			media.put("pos", (at / 1000) * 1000)
+			media.put("dur", length)
+			media.put("mine", true)
+			media.put("live", live)
+			media.put("item", ownItem0)
+			data["media"] = media
+			val artKey = "own|" + ownItem0.optString("id")
+			if (artKey != lastArtKey) {
+				lastArtKey = artKey
+				artDone = true
+				val art = ownItem0.optString("art")
+				js("window.i3art && window.i3art(${JSONObject.quote(if (art.startsWith("http") || art.startsWith("data:")) art else "")})")
+			}
 			return
 		}
-		data["mediaPermission"] = true
+		mediaIsOwn = false
 		val playing = controllers.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
 		val controller = playing ?: controllers.firstOrNull { it.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) != null }
 		mediaController = controller
