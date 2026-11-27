@@ -128,6 +128,7 @@ class MainService: Service() {
 
 	override fun onCreate() {
 		super.onCreate()
+		CarTurn.serviceRunning = true
 
 		backgroundInterruptionDetection.detectKilledPreviously()
 
@@ -197,6 +198,7 @@ class MainService: Service() {
 	}
 
 	override fun onDestroy() {
+		CarTurn.serviceRunning = false
 		handleActionStop()
 		// undo one time things
 		carInformationObserver.cdsData.removeEventHandler(CDS.VEHICLE.LANGUAGE, cdsObserver)
@@ -227,6 +229,19 @@ class MainService: Service() {
 	 */
 	private fun handleActionStart() {
 		Log.i(TAG, "Starting up service $this")
+		// i3D and the Android Auto app both hear the car: only the chosen one connects, or neither gets in
+		if (!CarTurn.myTurn(applicationContext)) {
+			val other = CarTurn.sibling(applicationContext) ?: ""
+			ConnectionLog.event("${CarTurn.name(packageName).replaceFirstChar { it.uppercase() }} is letting ${CarTurn.name(other)} connect to the car. " +
+					"Change this on either app's home screen.")
+			androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE)
+			stopSelf()
+			return
+		}
+		if (CarTurn.installed(applicationContext, CarTurn.ORIGINAL)) {
+			ConnectionLog.problem("The original AAIdrive app is installed too. It signs in to the car at the same time, " +
+					"which can stop this app connecting. Uninstall it, or force stop it in Android's app settings.")
+		}
 		// try connecting to the security service
 		if (!securityServiceThread.isAlive) {
 			securityServiceThread.start()
