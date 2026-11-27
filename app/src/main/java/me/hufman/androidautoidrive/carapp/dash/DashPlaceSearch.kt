@@ -28,42 +28,70 @@ class DashPlaceSearch(private val locationProvider: CarLocationProvider,
 	// the letter wheel asks again with every letter: wait for a pause, and only look up the latest words
 	@Volatile private var latestQuery = ""
 
+	/**
+	 * Before anything is typed: Home and Work first, then the other saved places and recent destinations,
+	 * so a regular trip is one press. One or two letters narrow that list straight away.
+	 * From three letters: the matching saved and recent places, then places found as you type
+	 * (Google if a key is set, else Photon, which is made for search-as-you-type), nearest the car first.
+	 */
 	override fun searchLocationsAsync(query: String): Deferred<List<MapResult>> = scope.async {
 		latestQuery = query
-		kotlinx.coroutines.delay(700)
-		if (query != latestQuery || query.trim().length < 3) return@async emptyList<MapResult>()
+		val text = query.trim()
 		try {
 			val here = locationProvider.currentLocation
 			val near = here?.let { Pair(it.latitude, it.longitude) } ?: DashStore.homeArea(context)
+			val mine = ownPlaces(text)
+			// a saved place's exact name (the one-press list in the car's menu uses these): no need to search
+			if (text.length < 3 || mine.any { it.first.name.equals(text, ignoreCase = true) }) {
+				return@async mine.map { (place, kind) -> result(place, kind, here) }
+			}
+			kotlinx.coroutines.delay(600)
+			if (query != latestQuery) return@async emptyList<MapResult>()
 			DashDestinations.googleKey = DashStore.googleKey(context)
 			DashDestinations.w3wKey = DashStore.w3wKey(context)
-			val text = query.trim()
 
 			val callOnly = text.startsWith("call ", ignoreCase = true)
 			val calls = contacts(if (callOnly) text.substring(5).trim() else text)
 			if (callOnly) return@async calls
 
 			val found = mutableListOf<Resolved>()
-			found.addAll(DashStore.places(context).filter { text.isNotEmpty() && it.name.contains(text, ignoreCase = true) })
-			if (found.isEmpty()) {
-				if (CHARGER_WORDS.containsMatchIn(text) && near != null) {
-					found.addAll(DashDestinations.chargers(near.first, near.second).take(8))
-				} else {
-					val result = DashDestinations.resolve(text, near)
-					me.hufman.androidautoidrive.ConnectionLog.event("Letter wheel search \"$text\": ${result.items.size} found" + (result.error?.let { " - $it" } ?: ""))
-					found.addAll(result.items)
-				}
+			if (CHARGER_WORDS.containsMatchIn(text) && near != null) {
+				found.addAll(DashDestinations.chargers(near.first, near.second).take(8))
+			} else {
+				val started = System.currentTimeMillis()
+				val result = DashDestinations.typeahead(text, near)
+				me.hufman.androidautoidrive.ConnectionLog.event("Letter wheel search \"$text\": ${result.items.size} found by ${result.source} " +
+						"in ${(System.currentTimeMillis() - started) / 100 / 10.0} s" + (result.error?.let { " - $it" } ?: ""))
+				found.addAll(result.items)
 			}
-			calls + found.map { place ->
-				val location = LatLong(place.lat, place.lon)
-				val distance = here?.let { LatLong(it.latitude, it.longitude).distanceFrom(location).toFloat() }
-				MapResult("${place.lat},${place.lon}", place.name, place.detail, location, distance)
-			}
+			val seen = mine.map { "${it.first.lat.toFloat()},${it.first.lon.toFloat()}" }.toHashSet()
+			mine.map { (place, kind) -> result(place, kind, here) } + calls +
+				found.filter { seen.add("${it.lat.toFloat()},${it.lon.toFloat()}") }.map { result(it, null, here) }
 		} catch (e: Exception) {
 			Log.w(TAG, "Search failed for $query", e)
 			me.hufman.androidautoidrive.ConnectionLog.problem("Letter wheel search \"$query\" failed: $e".take(200))
 			emptyList()
 		}
+	}
+
+	/** Saved places (Home and Work first) and recent destinations whose name has the text in it, or all of them when nothing is typed */
+	private fun ownPlaces(text: String): List<Pair<Resolved, String>> {
+		val saved = DashStore.places(context).sortedBy {
+			when (it.name.lowercase()) { "home" -> 0; "work" -> 1; else -> 2 }
+		}
+		val names = saved.map { it.name.lowercase() }.toHashSet()
+		val recent = DashStore.recents(context).filter { names.add(it.name.lowercase()) }
+		val all = saved.map { Pair(it, "Saved") } + recent.map { Pair(it, "Recent") }
+		if (text.isEmpty()) return all.take(12)
+		return all.filter { it.first.name.contains(text, ignoreCase = true) }
+			.sortedBy { if (it.first.name.startsWith(text, ignoreCase = true)) 0 else 1 }.take(8)
+	}
+
+	private fun result(place: Resolved, kind: String?, here: android.location.Location?): MapResult {
+		val location = LatLong(place.lat, place.lon)
+		val distance = here?.let { LatLong(it.latitude, it.longitude).distanceFrom(location).toFloat() }
+		val detail = listOfNotNull(kind, place.detail?.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null }
+		return MapResult("${place.lat},${place.lon}", place.name, detail, location, distance)
 	}
 
 	/** Phone contacts whose name contains the text, shown as "Call name" rows that the car dials when chosen */

@@ -3,6 +3,18 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 27 November 2026, better routes and search
+
+- **Routes from Valhalla:** routes now come from the Valhalla server that openstreetmap.org's own directions use, asked for on the phone with a time limit. If it doesn't answer, the OSRM servers give a plain route as before. Each answer goes in the connection log.
+- **Speed limits come with the route:** while navigating, the limit for each stretch of road is part of the route, so i3D no longer looks it up every few seconds (the lookup servers had started turning it away). Off a route, lookups are less frequent and back off if refused. Jersey roads tagged with just a number are read as mph.
+- **Lane arrows:** before a junction the turn box shows the lanes, with the ones to be in lit.
+- **Spoken directions:** the route's own directions in British English ("In 300 yards, turn right onto..."), each said once at the right distance.
+- **Other routes:** near the start of a route, the Navigate menu has Other routes, with each one's time and how much longer it is.
+- **Re-routing:** leaving the route while driving gets a new one, asked for facing the way the car is going so it doesn't start with a U-turn. i3D says "Rerouting" (at most once a minute) and doesn't repeat the opening direction.
+- **Arrival card:** when you get there, a card shows the distance, time, battery used and cost. The knob closes it.
+- **Letter wheel:** Home, Work, saved and recent places are listed before you type, and one or two letters narrow them straight away. From three letters, places are suggested as you type by Photon (made for search-as-you-type), nearest the car first; Nominatim's rules don't allow that use, which may be why typing found nothing before. A place chosen there is said aloud and added to recent places.
+- Not yet tried in the car.
+
 ## 23 November 2026, simpler music and a driving view
 
 - **Music is a few big tiles:** Radio, Podcasts and Phone apps, with Now playing at the bottom left (showing its picture). Each one opens to a short list of its own: Radio has Speak a station, Near you, UK top, Genres, then Your stations and Recently played once you have some; Podcasts has Speak a show, UK top shows, then Carry on and Your shows. The phone's own music apps sit under Phone apps, and that tile only appears once the phone has given permission to see them.

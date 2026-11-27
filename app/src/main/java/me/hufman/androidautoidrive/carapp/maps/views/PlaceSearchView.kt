@@ -39,7 +39,8 @@ class PlaceSearchView(state: RHMIState, val mapPlaceSearch: MapPlaceSearch, val 
 	}
 
 	override fun sendSuggestions(newSuggestions: List<MapResult>) {
-		val fullSuggestions = if (newSuggestions.isNotEmpty()) {
+		// i3D: before anything is typed the list is saved and recent places, so no "view full results"
+		val fullSuggestions = if (newSuggestions.isNotEmpty() && input.trim().length >= 3) {
 			listOf(SEARCHRESULT_VIEW_FULL_RESULTS) + newSuggestions
 		} else {
 			newSuggestions
@@ -68,7 +69,7 @@ class PlaceSearchView(state: RHMIState, val mapPlaceSearch: MapPlaceSearch, val 
 			}
 			if (locationResult?.location != null) {
 				interaction.stopNavigation()
-				interaction.navigateTo(locationResult.location)
+				interaction.navigateTo(locationResult.location, item.name)
 				inputComponent.getSuggestAction()?.asHMIAction()?.getTargetModel()?.asRaIntModel()?.value = fullImageView?.state?.id ?: 0
 			}
 		}

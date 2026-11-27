@@ -58,8 +58,35 @@ const SHOW=(id,title,sub,c)=>({kind:'podcast',id,title,sub,art:ART(title.split('
 const SHOWS=[SHOW('rih','The Rest Is History','Goalhanger','#b45309'),SHOW('arse','Arseblog Arsecast','Arseblog','#c2410c'),SHOW('dic','Desert Island Discs','BBC Radio 4','#0369a1'),SHOW('tnd','The News Agents','Global','#be123c'),SHOW('hgw','How to Fail','Elizabeth Day','#7c3aed'),SHOW('fcb','Football Weekly','The Guardian','#15803d')];
 const EPS=show=>[1,2,3,4,5,6].map(n=>({kind:'episode',id:show.feed+'/'+n,title:['The Great Fire of London','Into the Wild West','Episode '+(500-n),'Live from Jersey','The Big Interview','Q&A special'][n-1],sub:(n+6)+' Nov · '+(30+n*7)+' min',art:show.art,url:show.feed+'/'+n+'.mp3',show:show.title,feed:show.feed}));
 const musicTop=()=>window.i3music({rows:APPS.map((a,i)=>a+(i===sim.app&&sim.music?' (playing)':'')),top:true,played:false});
+// the phone's route helper, answering the way Valhalla does: two-stretch routes with speed limits,
+// lanes for the turn, spoken directions, and one other way round
+function simValhalla(ask){
+  const a=ask.from,b=ask.to,mk=(corner,road1,road2,lim1,lim2)=>{
+    const coords=[];for(let i=0;i<=10;i++)coords.push([a[0],a[1]+(corner[1]-a[1])*i/10]);
+    for(let i=1;i<=10;i++)coords.push([corner[0]+(b[0]-corner[0])*i/10,corner[1]+(b[1]-corner[1])*i/10]);
+    const d1=Math.max(60,hav(a,corner)),d2=Math.max(60,hav(corner,b));
+    const turn=(Math.atan2(corner[0]-a[0],corner[1]-a[1])-Math.atan2(b[0]-corner[0],b[1]-corner[1])+3*Math.PI)%(2*Math.PI)-Math.PI>0?'left':'right';
+    const yd=m=>m>1609?Math.round(m/1609*10)/10+' miles':Math.round(m*1.0936/10)*10+' yards';
+    return {geometry:{type:'LineString',coordinates:coords},distance:d1+d2,duration:(d1+d2)/11,legs:[{summary:road1+', '+road2,
+      annotation:{maxspeed:coords.slice(1).map((c,i)=>i<10?lim1:lim2)},steps:[
+      {distance:d1,name:road1,maneuver:{type:'depart',modifier:'straight',instruction:'Drive north on '+road1+'.'},
+        voiceInstructions:[{distanceAlongGeometry:d1,announcement:'Drive along '+road1+'. Then, in '+yd(d1)+', turn '+turn+' onto '+road2+'.'},
+          {distanceAlongGeometry:Math.min(400,d1*0.6),announcement:'In '+yd(Math.min(400,d1*0.6))+', turn '+turn+' onto '+road2+'.'},
+          {distanceAlongGeometry:50,announcement:'Turn '+turn+' onto '+road2+'.'}],
+        bannerInstructions:[{distanceAlongGeometry:d1,primary:{text:road2,type:'turn',modifier:turn},
+          sub:{text:'',components:[{type:'lane',directions:['left'],active:turn==='left'},{type:'lane',directions:['straight'],active:false},{type:'lane',directions:['right'],active:turn==='right',active_direction:turn==='right'?'right':undefined}]}}]},
+      {distance:d2,name:road2,maneuver:{type:'turn',modifier:turn,instruction:'Turn '+turn+' onto '+road2+'.'},
+        voiceInstructions:[{distanceAlongGeometry:d2,announcement:'Continue for '+yd(d2)+'.'},{distanceAlongGeometry:40,announcement:'You have arrived at your destination.'}],
+        bannerInstructions:[{distanceAlongGeometry:d2,primary:{text:'You have arrived',type:'arrive'}}]},
+      {distance:0,name:'',maneuver:{type:'arrive'}}]}]};
+  };
+  // Jersey: the first road tagged properly (30 mph), the second only "40", which the server reads as 40 km/h, i.e. 25 mph
+  return {source:'valhalla',routes:[mk([a[0],b[1]],'Rue du Parc','La Grande Route de Faldouet',{speed:30,unit:'mph'},{speed:25,unit:'mph'}),
+    Object.assign(mk([b[0],a[1]],'La Rue a Don','Gorey Coast Road',{speed:30,unit:'mph'},{speed:40,unit:'mph'}),{})].map((r,i)=>{if(i)r.duration*=1.6;return r})};
+}
 window.I3Native={
   log(){},
+  route(id,ask){ask=JSON.parse(ask);sim.lastRouteAsk=ask;setTimeout(()=>window.i3route(id,sim.routeFails?null:simValhalla(ask),sim.routeFails?'Valhalla: HTTP 503':''),300)},
   speak(t){say('Spoken aloud: "'+t+'"')},
   menu(){const p=people();return JSON.stringify(Object.assign({places:[{name:'Home',lat:49.1772,lon:-2.0201},{name:'Work',lat:49.1840,lon:-2.1070}],recents:[{name:'Waitrose St Helier',lat:49.1890,lon:-2.1120},{name:'Gorey Castle',lat:49.1995,lon:-2.0195}],
     videos:[{id:'abc12345678',list:'',title:'Arsenal highlights'}],canSeeContacts:sim.contacts,canCall:sim.contacts},p))},

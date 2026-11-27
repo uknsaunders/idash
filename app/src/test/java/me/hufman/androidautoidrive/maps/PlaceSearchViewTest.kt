@@ -94,7 +94,8 @@ class PlaceSearchViewTest {
 		view.onSelect(view.suggestions[0], 0)
 		verify(mapInteractionController, never()).stopNavigation()
 		view.searchJob?.join()
-		verify(mapInteractionController, never()).navigateTo(any())
+		verify(mapInteractionController, never()).navigateTo(any<LatLong>())
+		verify(mapInteractionController, never()).navigateTo(any(), any())
 
 		assertEquals(searchResultsView.state.id, view.inputComponent.getSuggestAction()?.asHMIAction()?.getTargetModel()?.asRaIntModel()?.value)
 		verify(searchResultsView).setContents(any())
@@ -113,7 +114,7 @@ class PlaceSearchViewTest {
 		verify(mapInteractionController).stopNavigation()
 		view.searchJob?.join()
 
-		verify(mapInteractionController).navigateTo(locationSearchResult.location!!)
+		verify(mapInteractionController).navigateTo(eq(locationSearchResult.location!!), any())
 		assertEquals(fullImageView.state.id, view.inputComponent.getSuggestAction()?.asHMIAction()?.getTargetModel()?.asRaIntModel()?.value)
 	}
 }

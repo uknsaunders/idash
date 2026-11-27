@@ -127,7 +127,7 @@ class MenuView(val state: RHMIState, val interaction: MapInteractionController, 
 					throw RHMIActionAbort()
 				}
 				menuDestinations.getAction()?.asHMIAction()?.getTargetModel()?.asRaIntModel()?.value = stateMap.id
-				interaction.navigateTo(locationResult.location)
+				interaction.navigateTo(locationResult.location, destination?.name ?: "")
 			}
 		}
 

@@ -20,7 +20,7 @@ This is a personal fork of [AAIdrive](https://github.com/BimmerGestalt/AAIdrive)
 | **Alerts** | Your recent phone notifications, newest first, with a count on the tab. |
 | **Journey** | Miles, cost and efficiency for today, 7 days and 30 days, a 14 day chart and recent trips. |
 | **Call** | Favourites, recent calls and all your contacts, dialled from the knob. |
-| **Navigate** | Full-screen 3D map, routing with spoken directions, live speed limit with an over-limit warning, and chargers. |
+| **Navigate** | Full-screen 3D map that faces the way you're driving, routes with lane arrows and spoken directions, other routes to choose from, automatic re-routing, live speed limit with an over-limit warning, an arrival summary, and chargers. |
 | **Settings** | Day, night or automatic display, the car colour, and battery details - the home for the smaller, less-used things. |
 
 Calls show a panel with the name, number and time. Press the knob to answer, decline or hang up.
@@ -74,12 +74,13 @@ A menu with a few options to choose between shows as cards, the same as the home
 ![The Navigate list beside the map](docs/screenshots/menu-nav.png)
 
 - **‹ Home screen** is always one of the choices, so you can always get back to the cards. Journey has nothing to choose, so one press there goes straight home.
-- **Navigate**: a list - saved places, the nearest charger, recent places, or **Type a place** on the car's letter wheel. Picking a result comes straight back to the dash, and the map stays full-screen.
+- **Navigate**: a list - saved places, the nearest charger, recent places, or **Type a place** on the car's letter wheel. On the letter wheel, Home, Work and recent places are listed before you type anything, and places are suggested as you type, nearest first. Picking a result comes straight back to the dash, and the map stays full-screen. During a route the list starts with **Back to the map** and **Now playing**, and near the start **Other routes** lets you swap to another way with its time.
+- **On the way**: the turn box shows lane arrows before junctions where the map has them, with the lanes to be in lit. Directions are spoken at the right distance in yards and miles. If you leave the route, i3D says "Rerouting" and finds a new one from where you are, facing the way you're going. When you get there, a card shows the distance, time, battery used and cost, and the knob closes it.
 - **Call**: cards - **Recents** (favourites, missed and recent calls, as a list), **Speak a name**, **All contacts**, or **Type a name**. If someone has more than one number, you pick which (Mobile, Work and so on) before it dials.
-- **Music**: a full screen in two groups.
-  - **Choose in the car**: **Radio** (speak a station, stations near you, UK top, genres, your saved stations) and **Podcasts** (speak a show, the UK charts, carry on listening, shows you follow). i3D plays these itself on the phone, so the sound reaches the car over Bluetooth like any other app, and other music pauses. Podcasts carry on where you left off. Videos you sent from the phone are here too, parked only.
-  - **Start on your phone when parked**: Spotify, Amazon Music, BBC Sounds and the rest only let apps they approve list their music, so you choose on the phone. While you're moving the group says to pull over instead.
-  - Whatever was last playing is the mini player at the bottom left. It opens **Now playing**: large artwork, the progress bar, and buttons on the knob (pause, back 15 s, on 30 s, next, save a station, follow a show).
+- **Music**: a few big tiles.
+  - **Radio** (speak a station, stations near you, UK top, genres, then your stations and recently played) and **Podcasts** (speak a show, the UK top shows, then carry on and your shows). i3D plays these itself on the phone, so the sound reaches the car over Bluetooth like any other app, and other music pauses. Podcasts carry on where you left off.
+  - **Phone apps** appears once the phone allows i3D to see its music apps. Spotify, Amazon Music, BBC Sounds and the rest only let apps they approve list their music, so you start them on the phone when parked. While you're moving it says to pull over instead.
+  - **Now playing** sits at the bottom left with the artwork of whatever is playing. It opens large artwork, the progress bar, and buttons on the knob (pause, back 15 s, on 30 s, next, save a station, follow a show). Videos you sent from the phone are here too, parked only.
 - **Alerts**: a list. **Read alerts aloud** speaks your latest three.
 - **Settings**: a list - display (Automatic, Day or Night), car colour, battery detail, and Video.
 
@@ -172,7 +173,7 @@ The home screen has a connection card at the top, the setup list until it is fin
 ## Things to know
 
 - Journey cost is the battery energy used plus 10% for charging losses, at your price per kWh. The default is 28p, and you can change it on the Send to car screen.
-- Speed limits and chargers come from OpenStreetMap, so some roads have no limit listed.
+- Speed limits and chargers come from OpenStreetMap, so some roads have no limit listed. While navigating, the limit comes with the route itself, so i3D doesn't need to look it up as you go.
 - Confirmed in the car on 13 November 2026: the dash opens from ConnectedDrive, the knob turns pages and opens the menu, and the page sits clear of the car's status bar.
 - Not yet confirmed on a real car: voice input, message banners and replies, the calendar entry, missed calls, the sections without buttons, call details and hanging up, choosing between a contact's numbers, the daylight map, the fuller Call list, the music picker, answering and hanging up, the dash coming back during a call, and YouTube. If the dash page ever fails to load, the knob press falls back to the car's plain menu.
 - This i3 sends no tyre pressure data, so the tyre rings stay empty (see the Tyres line on the **i** page).
@@ -187,6 +188,6 @@ See the [changelog](CHANGELOG.md).
 
 ## Credits and licence
 
-Built on [AAIdrive](https://github.com/BimmerGestalt/AAIdrive) and the BimmerGestalt libraries. Maps use OpenFreeMap and OpenStreetMap data, routing uses OSRM, and weather uses Open-Meteo. MIT licensed, see [LICENSE](LICENSE).
+Built on [AAIdrive](https://github.com/BimmerGestalt/AAIdrive) and the BimmerGestalt libraries. Maps use OpenFreeMap and OpenStreetMap data, routing uses Valhalla on the FOSSGIS server (with OSRM as a fallback), place search uses Photon and Nominatim, and weather uses Open-Meteo. MIT licensed, see [LICENSE](LICENSE).
 
 Pictures of every page: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)

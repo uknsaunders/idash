@@ -429,6 +429,15 @@ class DashController(val context: Context,
 		js("window.i3navigate && window.i3navigate(${dest.latitude}, ${dest.longitude})")
 	}
 
+	/** A place chosen on the letter wheel: the car says its name, and it goes in the recent places */
+	override fun navigateTo(dest: LatLong, name: String) {
+		val label = name.lineSequence().firstOrNull()?.trim() ?: ""
+		if (label.isBlank()) return navigateTo(dest)
+		mapAppMode.currentNavDestination = dest
+		DashStore.addRecent(context, label, dest.latitude, dest.longitude)
+		js("window.i3navigate && window.i3navigate(${dest.latitude}, ${dest.longitude}, ${JSONObject.quote(label)})")
+	}
+
 	private var music: DashMusic? = null
 	private fun music(): DashMusic = music ?: DashMusic(context).also { music = it }
 
@@ -1194,6 +1203,15 @@ class DashController(val context: Context,
 			netWorker.execute {
 				val (json, problem) = try { DashOverpass.query(query, what) } catch (e: Exception) { Pair(null, e.toString()) }
 				js("window.i3osm && window.i3osm(${JSONObject.quote(id)}, ${json ?: "null"}, ${JSONObject.quote(problem ?: "")})")
+			}
+		}
+
+		/** A driving route, asked for on the phone. The answer arrives as window.i3route(id, json or null, problem) */
+		@JavascriptInterface
+		fun route(id: String, ask: String) {
+			netWorker.execute {
+				val (json, problem) = try { DashRouting.route(JSONObject(ask)) } catch (e: Exception) { Pair(null, e.toString()) }
+				js("window.i3route && window.i3route(${JSONObject.quote(id)}, ${json?.toString() ?: "null"}, ${JSONObject.quote(problem ?: "")})")
 			}
 		}
 

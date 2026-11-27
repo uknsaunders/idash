@@ -216,7 +216,7 @@ class SearchResultsViewTest {
 		await().untilAsserted { verify(mapPlaceSearch).resultInformationAsync("1") }
 		singleResult.complete(MapResult("1", "Coffee Corner", "123 Main St", LatLong(55.0, -70.0)))
 
-		await().untilAsserted { verify(mapInteractionController).navigateTo(LatLong(55.0, -70.0)) }
+		await().untilAsserted { verify(mapInteractionController).navigateTo(eq(LatLong(55.0, -70.0)), any()) }
 	}
 
 	@Test
@@ -231,6 +231,6 @@ class SearchResultsViewTest {
 		await().until { (mockApp.modelData[25] as? BMWRemoting.RHMIDataTable)?.totalRows == 2 }
 		searchResultsComponent.getAction()?.asRAAction()?.rhmiActionCallback?.onActionEvent(mapOf(1.toByte() to 1))
 
-		await().untilAsserted { verify(mapInteractionController).navigateTo(LatLong(1.0, 2.0)) }
+		await().untilAsserted { verify(mapInteractionController).navigateTo(eq(LatLong(1.0, 2.0)), any()) }
 	}
 }

@@ -69,6 +69,17 @@ Each shows its name at the top and what the knob does there.
 Next turn, now-playing strip and arrival bar.
 ![Navigating](screenshots/car-nav.png)
 
+### Lanes for the next turn
+The lanes to be in are lit.
+![Lane arrows in the turn box](screenshots/nav-lanes.png)
+
+### Other routes
+From the Navigate menu near the start of a route.
+![Other routes with their times](screenshots/nav-routes.png)
+
+### Arrived
+![Arrival summary](screenshots/nav-arrived.png)
+
 ### Music
 ![Music section](screenshots/music.png)
 

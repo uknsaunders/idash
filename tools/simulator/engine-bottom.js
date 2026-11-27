@@ -19,7 +19,7 @@ function drawMap(){
 }
 function drive(dt){        // moves the car along the made-up route, four times faster than life so a trip takes a minute or two
   if(!route){sim.route=null;sim.routeFor=null;return}
-  if(sim.routeFor!==route){sim.routeFor=route;sim.route=sim.pending;sim.along=0}      // a new route from the car page
+  if(sim.routeFor!==route){sim.routeFor=route;sim.route=route.coords||sim.pending;sim.along=0}      // a new route from the car page: follow its line
   const c=sim.route;if(!c||sim.speedKmh<=0)return;
   sim.along+=sim.speedKmh/3.6*dt*4;let left=sim.along;
   for(let i=1;i<c.length;i++){const d=hav(c[i-1],c[i]);if(left<=d||i===c.length-1){const t=Math.min(1,left/(d||1));sim.lon=c[i-1][0]+(c[i][0]-c[i-1][0])*t;sim.lat=c[i-1][1]+(c[i][1]-c[i-1][1])*t;

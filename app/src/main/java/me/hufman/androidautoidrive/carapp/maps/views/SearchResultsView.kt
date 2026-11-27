@@ -130,7 +130,7 @@ class SearchResultsView(val state: RHMIState, val mapPlaceSearch: MapPlaceSearch
 				result
 			}
 			if (locationResult?.location != null) {
-				interaction.navigateTo(locationResult.location)
+				interaction.navigateTo(locationResult.location, result.name)
 				// HMIAction is set up already
 			}
 		}

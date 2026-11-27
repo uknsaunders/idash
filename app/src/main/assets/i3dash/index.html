@@ -105,6 +105,16 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .turn svg{width:44px;height:44px;flex:none;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .turn .d{font:700 36px var(--f-d);line-height:1}
 .turn .i{font:600 21px var(--f-b)}
+/* lanes for the next turn: the ones to be in are bright */
+.lanes{display:flex;gap:5px;margin-top:7px}
+.lanes i{width:32px;height:36px;border-radius:7px;background:rgba(0,0,0,.2);display:grid;place-items:center}
+.lanes i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:.4}
+.lanes i.on{background:rgba(255,255,255,.28)}.lanes i.on svg{opacity:1}
+/* the trip summary when you get there */
+.arrive{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:16px 26px 18px;min-width:min(560px,92%);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.arrive .ah{font:700 32px var(--f-d);line-height:1.1}.arrive .ah small{display:block;font:600 20px var(--f-b);color:var(--muted);margin-top:3px}
+.arrive .ar{display:flex;gap:26px;margin-top:14px}.arrive .ar b{display:block;font:600 30px var(--f-d);line-height:1.05}
+.arrive .hint{margin-top:12px;font:500 16px var(--f-b);color:var(--muted)}
 .eta{position:absolute;left:12px;bottom:12px;display:flex;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 14px}
 .eta b{display:block;font:600 30px var(--f-d);line-height:1.05}
 .puck{position:absolute;left:50%;top:75%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);display:grid;place-items:center;z-index:5}
@@ -258,7 +268,7 @@ body.daymap .maplibregl-ctrl-attrib{background:rgba(255,255,255,.7)!important;co
     <section class="nav">
       <div id="map"></div>
       <div class="puck"><i><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></i></div>
-      <div class="turn" id="turn" hidden><svg viewBox="0 0 48 48"><g id="arrow"><path d="M24 44V16M14 26l10-10 10 10"/></g></svg><div><div class="d num" id="turnD">--</div><div class="i" id="turnI">--</div></div></div>
+      <div class="turn" id="turn" hidden><svg viewBox="0 0 48 48"><g id="arrow"><path d="M24 44V16M14 26l10-10 10 10"/></g></svg><div><div class="d num" id="turnD">--</div><div class="i" id="turnI">--</div><div class="lanes" id="lanes" hidden></div></div></div>
       <div class="eta" id="eta" hidden>
         <div><b class="num" id="eArr">--</b><span class="lbl">Arrive</span></div>
         <div><b class="num" id="eRem">--</b><span class="lbl">To go</span></div>
@@ -267,6 +277,7 @@ body.daymap .maplibregl-ctrl-attrib{background:rgba(255,255,255,.7)!important;co
       <div class="mapmsg" id="mapmsg" hidden></div>
       <div class="np" id="np" hidden></div>
       <div class="lim" id="lim" hidden></div>
+      <div class="arrive" id="arrive" hidden></div>
       <div class="diag" id="diag"></div>
     </section>
     <div class="home" id="home" hidden></div>
@@ -490,11 +501,14 @@ function tyreInfo(){
   if(keys.length)return 'car sends '+keys.map(k=>k.slice(5)).join(', ')+' – '+JSON.stringify(D[keys[0]]).slice(0,60);
   return 'no tyre data from the car';
 }
-/* ---------- speed limit (OpenStreetMap road data) ---------- */
-let lim=null,limKey='',limBusy=false,limTry=0;
+/* ---------- speed limit: from the route while navigating, otherwise OpenStreetMap road data ---------- */
+let lim=null,limKey='',limBusy=false,limTry=0,limWait=12000;
+// the limit the route gives for where the car is now, if it has one
+const routeLimit=()=>route&&route.lims?route.lims[route.idx]||null:null;
 const inJersey=p=>p[1]>49.1&&p[1]<49.3&&p[0]>-2.3&&p[0]<-1.95;
 async function fetchLimit(){
-  if(!pos||limBusy||Date.now()-limTry<7000)return;
+  // fewer lookups than before: the lookup servers turned i3D away when asked every few seconds
+  if(!pos||limBusy||routeLimit()||Date.now()-limTry<limWait)return;
   const key=Math.round(pos[1]*1500)+','+Math.round(pos[0]*1000);   // about 70 m cells
   if(key===limKey)return;
   limBusy=true;limTry=Date.now();
@@ -506,13 +520,14 @@ async function fetchLimit(){
       const m=String((e.tags||{}).maxspeed).match(/^(\d+)\s*(mph)?/);
       if(m){const v={v:+m[1],mph:!!m[2]||inJersey(pos)};if(!best||v.v<best.v)best=v}   // lowest at a junction, to be safe
     }
-    lim=best;
-  }catch(e){log('limit: '+e.message)}
+    lim=best;limWait=12000;
+  }catch(e){log('limit: '+e.message);limWait=Math.min(300000,limWait*2)}     // refused or no answer: wait longer each time
   limBusy=false;
 }
 function limDisplay(){
-  if(!lim)return null;
-  return miles?(lim.mph?lim.v:Math.round(lim.v/1.609344/5)*5):(lim.mph?Math.round(lim.v*1.609344/5)*5:lim.v);
+  const l=routeLimit()||lim;
+  if(!l)return null;
+  return miles?(l.mph?l.v:Math.round(l.v/1.609344/5)*5):(l.mph?Math.round(l.v*1.609344/5)*5:l.v);
 }
 function drawLimit(){
   const el=$('#lim'),v=limDisplay();
@@ -764,6 +779,7 @@ function navMenu(){
   // during a route the first choice just goes back to the map, so a stray press can't end the route
   if(route)it.push({label:'Back to the map',note:route.name?'to '+route.name:'',act:closeMenu});
   if(m&&m.title)it.push({label:'Now playing',note:m.title,act(){nowMenu(navMenu)}});
+  if(route&&route.alts.length&&route.along<3000)it.push({label:'Other routes',note:route.alts.length+' more'+(route.via?' · now via '+route.via:''),act:routesMenu});
   if(route)it.push({label:'Recalculate route',act(){window.i3recalc();closeMenu()}},{label:'Stop navigation',act(){stopNav();closeMenu()}});
   d.places.forEach(p=>it.push({label:p.name,note:'saved',act(){goTo(p)}}));
   it.push({label:'Speak a place',note:'voice',act(){hear('place')}});
@@ -1035,6 +1051,7 @@ function videoMenu(){
   openMenu('Video · parked only',it,1);
 }
 window.i3press=function(){
+  if(!menu&&!$('#arrive').hidden){hideArrive();return}
   if(menu){menuAlive();const it=menu.items[menu.sel];if(it&&it.act&&!it.dim)it.act();return}
   if(banner){const x=banner.x;banner=null;drawBanner();noteMenu(x);return}       // a message has just arrived: deal with it
   if(home){openCard(CARDS[homeSel]);return}
@@ -1312,28 +1329,86 @@ function onPosition(lat,lon,hd){
   if(route)navUpdate();
 }
 
-/* routing */
+/* routing: asked for on the phone. Valhalla gives speed limits, lanes and spoken directions; OSRM is the fallback */
 function hav(a,b){const r=Math.PI/180,dLa=(b[1]-a[1])*r,dLo=(b[0]-a[0])*r,s=Math.sin(dLa/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dLo/2)**2;return 12742000*Math.asin(Math.sqrt(s))}
-async function routeTo(lat,lon){
-  const from=pos||store.get('lastPos',DEFAULT);
+const routeWait={};let routeSeq=0,routeBusy=false,navToken=0,lastReroute=0,lastRerouteSaid=0,trip=null,arriveTimer=0;
+window.i3route=(id,j,problem)=>{const w=routeWait[id];if(!w)return;delete routeWait[id];j?w.ok(j):w.bad(new Error(problem||'no route'))};
+function askRoute(from,to,hd){
+  if(N.route)return new Promise((ok,bad)=>{const id='r'+(++routeSeq);routeWait[id]={ok,bad};
+    setTimeout(()=>{if(routeWait[id]){delete routeWait[id];bad(new Error('no answer in 45 s'))}},45000);
+    N.route(id,JSON.stringify({from,to,heading:hd==null?null:Math.round(hd),miles,alternates:2}))});
+  // an older phone app without the route helper: plain OSRM, straight from the page
+  return fetch(`https://router.project-osrm.org/route/v1/driving/${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson&steps=true`)
+    .then(r=>r.json()).then(j=>Object.assign(j,{source:'osrm'}));
+}
+// Jersey's limits are 15, 20, 30 and 40 mph. Some roads there are tagged with just the number, which
+// the route server reads as km/h, so a number that only makes sense as mph is taken as mph.
+const JE_MPH=[15,20,30,40];
+function jerseyLimit(l,at){
+  if(!inJersey(at))return l;
+  const asMph=l.mph?l.v:Math.round(l.v/1.609344/5)*5;
+  if(JE_MPH.includes(asMph))return l;
+  const raw=l.mph?Math.round(l.v*1.609344):l.v;
+  return JE_MPH.includes(raw)?{v:raw,mph:true}:l;
+}
+// one of the answer's routes, measured out along its line
+function buildRoute(rt,source,dest,name){
+  const coords=rt.geometry.coordinates,cum=[0];
+  for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+hav(coords[i-1],coords[i]));
+  const total=cum[cum.length-1],steps=[];let acc=0;
+  for(const leg of rt.legs)for(const s of leg.steps){steps.push({at:acc,s});acc+=s.distance}
+  const scale=total/(acc||1);steps.forEach(x=>x.at*=scale);
+  // a step's spoken directions and banners are about the turn at its end, timed by the distance before that turn
+  const voice=[];
+  steps.forEach((x,k)=>{const end=k+1<steps.length?steps[k+1].at:total;
+    (x.s.voiceInstructions||[]).forEach(v=>{if(v.announcement)voice.push({at:Math.max(0,end-(v.distanceAlongGeometry||0)*scale),text:v.announcement})});
+    x.banners=(x.s.bannerInstructions||[]).map(b=>({at:end-(b.distanceAlongGeometry||0)*scale,b})).sort((p,q)=>p.at-q.at)});
+  voice.sort((p,q)=>p.at-q.at);
+  // the speed limit on each piece of the line, where the map has one
+  let lims=[];for(const leg of rt.legs)lims=lims.concat(((leg.annotation||{}).maxspeed)||[]);
+  lims=lims.length===coords.length-1?lims.map((m,i)=>m&&m.speed?jerseyLimit({v:+m.speed,mph:/mph/i.test(m.unit||'')},coords[i]):null):null;
+  const via=rt.legs.map(l=>l.summary||'').filter(Boolean).join(', ').split(', ').slice(0,2).join(', ');
+  return {coords,cum,steps,voice,lims,total,dur:rt.duration,dest,idx:0,along:0,off:0,name,source,via,alts:[]};
+}
+async function routeTo(lat,lon,why){
+  if(routeBusy&&why==='reroute')return;
+  const from=pos||store.get('lastPos',DEFAULT),dest=[lon,lat],name=routeName,token=navToken;
+  routeBusy=true;
   try{
-    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${from[0]},${from[1]};${lon},${lat}?overview=full&geometries=geojson&steps=true`);
-    const j=await r.json();if(!j.routes||!j.routes.length)throw new Error(j.message||'no route');
-    const rt=j.routes[0],coords=rt.geometry.coordinates,cum=[0];
-    for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+hav(coords[i-1],coords[i]));
-    const steps=[];let acc=0;for(const leg of rt.legs)for(const s of leg.steps){steps.push({at:acc,s});acc+=s.distance}
-    const scale=cum[cum.length-1]/(acc||1);steps.forEach(x=>x.at*=scale);
-    route={coords,cum,steps,total:cum[cum.length-1],dur:rt.duration,dest:[lon,lat],idx:0,along:0,off:0,name:routeName};spoken={};
-    routeGeo={type:'Feature',geometry:rt.geometry};
-    map&&map.getSource('route')&&map.getSource('route').setData(routeGeo);
-    flatRoute&&flatRoute.setLatLngs(coords.map(c=>[c[1],c[0]]));
-    $('#turn').hidden=false;$('#eta').hidden=false;navUpdate();
-  }catch(e){log('route failed '+e.message);N.speak('Sorry, I could not find a route');}
+    // facing the way the car is going, so a new route doesn't start with a U-turn
+    const j=await askRoute(from,dest,moving()||why==='reroute'?heading:null);
+    if(token!==navToken)return;        // stopped, or somewhere else chosen, while waiting
+    if(!j||!j.routes||!j.routes.length)throw new Error(j&&j.message||'no route');
+    const all=j.routes.map(rt=>buildRoute(rt,j.source||'osrm',dest,name));
+    useRoute(all[0],all.slice(1));
+    if(trip&&trip.plan==null)trip.plan=route.total/1000;
+    if(why==='reroute')route.voice.forEach((v,k)=>{if(v.at<5)spoken['v'+k]=1});   // no "Head north on..." again
+    log('route ('+route.source+'): '+fmtD(route.total)+', '+Math.round(route.dur/60)+' min'+(route.lims?', speed limits':'')+(route.alts.length?', '+route.alts.length+' other':''));
+  }catch(e){log('route failed '+e.message);if(why!=='reroute'&&token===navToken)N.speak('Sorry, I could not find a route')}
+  finally{routeBusy=false}
+}
+function useRoute(r,alts){
+  route=r;route.alts=alts||[];spoken={};
+  routeGeo={type:'Feature',geometry:{type:'LineString',coordinates:r.coords}};
+  map&&map.getSource('route')&&map.getSource('route').setData(routeGeo);
+  flatRoute&&flatRoute.setLatLngs(r.coords.map(c=>[c[1],c[0]]));
+  $('#turn').hidden=false;$('#eta').hidden=false;navUpdate();
 }
 let routeName='';
-window.i3navigate=(lat,lon,name)=>{home=false;page=PAGES.indexOf('Map');showPage();routeName=name||'';routeTo(lat,lon);if(name)N.speak('Navigating to '+name)};
-window.i3recalc=()=>{if(route)routeTo(route.dest[1],route.dest[0])};
-window.i3stopNav=()=>{route=null;routeGeo=null;$('#turn').hidden=true;$('#eta').hidden=true;map&&map.getSource('route')&&map.getSource('route').setData({type:'FeatureCollection',features:[]});flatRoute&&flatRoute.setLatLngs([]);placeCamera()};
+window.i3navigate=(lat,lon,name)=>{home=false;page=PAGES.indexOf('Map');showPage();routeName=name||'';navToken++;hideArrive();
+  trip={t:Date.now(),km:J?J.km:null,kwh:J?J.kwh:null,soc:D.soc};
+  routeTo(lat,lon);if(name)N.speak('Navigating to '+name)};
+window.i3recalc=()=>{if(route)routeTo(route.dest[1],route.dest[0],'recalc')};
+window.i3stopNav=()=>{navToken++;route=null;routeGeo=null;$('#turn').hidden=true;$('#eta').hidden=true;$('#lanes').hidden=true;map&&map.getSource('route')&&map.getSource('route').setData({type:'FeatureCollection',features:[]});flatRoute&&flatRoute.setLatLngs([]);placeCamera()};
+// the other routes the server offered, to swap to near the start
+function routesMenu(){
+  if(!route)return navMenu();
+  const all=[route].concat(route.alts),base=route.dur;
+  const it=[backTo(navMenu)].concat(all.map((r,i)=>({label:i?'Via '+(r.via||'another way'):'This route'+(r.via?' · via '+r.via:''),
+    note:Math.max(1,Math.round(r.dur/60))+' min · '+fmtD(r.total)+(i?' · '+(Math.abs(r.dur-base)<60?'about the same':(r.dur>base?'+':'−')+Math.round(Math.abs(r.dur-base)/60)+' min'):''),
+    act(){if(i){useRoute(r,all.filter(x=>x!==r));N.speak('Taking the route via '+(r.via||'the other way'))}closeMenu()}})));
+  openMenu('Routes',it,1);
+}
 function project(p){
   const R=route,c=R.coords,lat0=p[1]*Math.PI/180,kx=111320*Math.cos(lat0),ky=110540;let best={d:1e12,along:R.along,i:R.idx};
   for(let i=Math.max(0,R.idx-30);i<Math.min(c.length-1,R.idx+400);i++){
@@ -1347,28 +1422,75 @@ const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]);
 function stepText(s){const m=s.maneuver,mod=m.modifier||'',road=s.name||s.ref||'',to=road?' onto '+road:'';
   switch(m.type){case'depart':return'Head off'+(road?' on '+road:'');case'arrive':return'Arrive at your destination';
     case'roundabout':case'rotary':return'At the roundabout, take the '+ord(m.exit||1)+' exit'+to;case'roundabout turn':return'At the roundabout, turn '+mod+to;
+    case'exit roundabout':case'exit rotary':return'Leave the roundabout'+to;
+    case'on ramp':return'Take the slip road'+to;case'off ramp':return'Take the exit'+to;case'merge':return'Merge'+to;
     case'fork':return'Keep '+(mod.includes('left')?'left':'right')+to;case'end of road':return'At the end of the road, turn '+mod+to;
     case'continue':case'new name':return!mod||mod==='straight'?'Continue'+(road?' on '+road:''):'Bear '+mod+to;
     default:return mod==='straight'?'Continue'+to:mod?'Turn '+mod+to:'Continue'+to}}
 function fmtD(m){if(miles){const mi=m/1609.34;return mi<0.1?Math.max(10,Math.round(m*1.0936/10)*10)+' yd':mi<10?mi.toFixed(1)+' mi':Math.round(mi)+' mi'}return m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1)+' km'}
+// lane arrows for the next turn, from the route's banner for this stretch
+const LANE_ARROW='<svg viewBox="0 0 24 24"><path d="M12 21V6M6 12l6-6 6 6"/></svg>';
+function drawLanes(cur,dn){
+  const el=$('#lanes');let lanes=null;
+  if(cur&&cur.banners&&cur.banners.length&&dn<1200){
+    const b=(cur.banners.filter(x=>x.at<=route.along+1).pop()||cur.banners[0]).b;
+    lanes=((b.sub||{}).components||[]).filter(c=>c.type==='lane'&&c.directions&&c.directions.length);
+  }
+  if(!lanes||lanes.length<2){if(!el.hidden)el.hidden=true;return}
+  const html=lanes.map(l=>{const d=l.active_direction||l.directions[0];return `<i class="${l.active?'on':''}" style="transform:rotate(${MOD[d]??0}deg)">${LANE_ARROW}</i>`}).join('');
+  if(el.innerHTML!==html)el.innerHTML=html;
+  el.hidden=false;
+}
 function navUpdate(){
   if(!route||!pos)return;
   const pr=project(pos);route.idx=pr.i;
-  if(pr.d>70){if(++route.off>=4){route.off=0;log('off route');window.i3recalc();return}}else route.off=0;
+  // off the route for a few seconds while driving: a new route from here
+  if(pr.d>50&&(moving()||pr.d>150)){
+    if(++route.off>=3&&Date.now()-lastReroute>12000){route.off=0;lastReroute=Date.now();log('off route by '+Math.round(pr.d)+' m');
+      if(Date.now()-lastRerouteSaid>60000){lastRerouteSaid=Date.now();N.speak('Rerouting')}
+      $('#turnI').textContent='Finding a new route…';routeTo(route.dest[1],route.dest[0],'reroute');return}
+  }else route.off=0;
   route.along=Math.max(route.along,pr.along);
   const rem=Math.max(0,route.total-route.along);
-  if(rem<30){$('#turnD').textContent='Arrived';$('#turnI').textContent='';if(!spoken.arr){spoken.arr=1;N.speak('You have arrived');setTimeout(()=>{window.i3stopNav();N.navigationEnded()},8000)}return}
-  const next=route.steps.find(x=>x.at>route.along+8)||route.steps[route.steps.length-1],dn=Math.max(0,next.at-route.along),txt=stepText(next.s);
+  // the route's own spoken directions, each once, as the car reaches the point it's meant for
+  if(route.voice.length){
+    for(let k=0;k<route.voice.length;k++){const v=route.voice[k];if(spoken['v'+k])continue;if(route.along<v.at-5)break;
+      spoken['v'+k]=1;if(route.along<v.at+250){N.speak(v.text);if(/arriv/i.test(v.text))spoken.arrSaid=1}}
+  }
+  if(rem<30){if(!spoken.arr){spoken.arr=1;arrived()}return}
+  const ni=route.steps.findIndex(x=>x.at>route.along+8),next=ni<0?route.steps[route.steps.length-1]:route.steps[ni],cur=ni>0?route.steps[ni-1]:null;
+  const dn=Math.max(0,next.at-route.along),txt=stepText(next.s);
   $('#turnD').textContent=fmtD(dn);$('#turnI').textContent=txt;
   const t=next.s.maneuver.type;$('#arrow').setAttribute('transform',t==='arrive'?'':`rotate(${MOD[next.s.maneuver.modifier]??0} 24 26)`);
-  const key=Math.round(next.at);
-  if(dn<400&&dn>120&&!spoken[key+'a']){spoken[key+'a']=1;N.speak('In '+fmtD(dn).replace('yd','yards').replace(' mi',' miles').replace(' km',' kilometres').replace(/(\d) m$/,'$1 metres')+', '+txt)}
-  if(dn<=60&&!spoken[key+'b']){spoken[key+'b']=1;N.speak(txt)}
+  drawLanes(cur,dn);
+  if(!route.voice.length){        // a plain OSRM route: i3D says the turns itself
+    const key=Math.round(next.at);
+    if(dn<400&&dn>120&&!spoken[key+'a']){spoken[key+'a']=1;N.speak('In '+fmtD(dn).replace('yd','yards').replace(' mi',' miles').replace(' km',' kilometres').replace(/(\d) m$/,'$1 metres')+', '+txt)}
+    if(dn<=60&&!spoken[key+'b']){spoken[key+'b']=1;N.speak(txt)}
+  }
   const remSec=route.dur*rem/route.total;
   $('#eArr').textContent=new Date(Date.now()+remSec*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   $('#eRem').textContent=fmtD(rem);
   if(D.soc!=null){const arr=D.soc-(rem/1000/kmPerKwh())/USABLE_KWH*100;$('#eBat').textContent=f(Math.max(0,arr))+'%';$('#eBat').style.color=arr<10?'var(--bad)':arr<20?'var(--warn)':'var(--good)'}
 }
+// at the destination: a short summary of the trip, then the route ends
+function arrived(){
+  const name=route.name||'',t=trip||{};
+  $('#turnD').textContent='Arrived';$('#turnI').textContent=name;$('#lanes').hidden=true;
+  if(!spoken.arrSaid)N.speak(name?'You have arrived at '+name:'You have arrived');
+  // the distance the journey counter saw, unless it was reset on the way (then the planned distance)
+  const plan=t.plan||route.total/1000,jd=J&&t.km!=null?J.km-t.km:-1,km=jd>plan*0.5?jd:plan;
+  const kwh=J&&t.kwh!=null?Math.max(0,J.kwh-t.kwh):null,price=(D.tariffP!=null?D.tariffP:28)/100*1.1;
+  const mins=t.t?Math.max(1,Math.round((Date.now()-t.t)/60000)):Math.round(route.dur/60);
+  const used=t.soc!=null&&D.soc!=null?Math.max(0,t.soc-D.soc):null;
+  const cell=(v,l)=>`<div><b class="num">${v}</b><span class="lbl">${l}</span></div>`;
+  H('#arrive',`<div class="ah">You've arrived${name?`<small>${esc(name)}</small>`:''}</div><div class="ar">${cell(f(dist(km),1)+' '+du(),'Driven')}${cell(mins+' min','Time')}${
+    used!=null?cell(used<1?'under 1%':f(used)+'%','Battery used'):''}${kwh!=null&&kwh>0.05?cell('£'+(kwh*price).toFixed(2),'Cost'):''}</div><div class="hint">Press the knob to close</div>`);
+  $('#arrive').hidden=false;clearTimeout(arriveTimer);arriveTimer=setTimeout(hideArrive,25000);
+  trip=null;
+  setTimeout(()=>{if(route&&spoken.arr){window.i3stopNav();N.navigationEnded()}},8000);
+}
+function hideArrive(){clearTimeout(arriveTimer);const e=$('#arrive');if(e)e.hidden=true}
 log('i3 Dash page ready '+innerWidth+'x'+innerHeight);
 showPage();
 </script>

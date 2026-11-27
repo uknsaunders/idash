@@ -195,6 +195,44 @@ object DashDestinations {
 		return photon(query, near)
 	}
 
+	class Typeahead(val items: List<Resolved>, val source: String, val error: String? = null)
+
+	/**
+	 * For the letter wheel, which asks again as each letter goes in: Google if the driver has a key,
+	 * otherwise Photon, which is built for search-as-you-type (Nominatim's rules don't allow that use),
+	 * with Nominatim only once the words are long enough and Photon has found nothing.
+	 * Links, what3words and coordinates go through resolve() as before.
+	 */
+	fun typeahead(query: String, near: Pair<Double, Double>?): Typeahead {
+		val text = query.trim()
+		if (W3W_LINK.containsMatchIn(text) || w3wWords(text) != null || URL_PATTERN.containsMatchIn(text) || COORDS.matches(text)) {
+			val r = resolve(text, near)
+			return Typeahead(r.items, "link", r.error)
+		}
+		val problems = ArrayList<String>()
+		val key = googleKey
+		if (key.isNotBlank()) {
+			try {
+				val places = google(text, near, key)
+				if (places.isNotEmpty()) return Typeahead(places, "Google")
+			} catch (e: Exception) {
+				problems.add("Google: ${e.message}")
+			}
+		}
+		try {
+			val places = photon(text, near)
+			if (places.isNotEmpty() || text.length < 6) return Typeahead(places, "Photon", problems.joinToString("; ").ifBlank { null })
+		} catch (e: Exception) {
+			problems.add("Photon: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())
+		}
+		return try {
+			Typeahead(nominatim(text, near), "Nominatim", problems.joinToString("; ").ifBlank { null })
+		} catch (e: Exception) {
+			problems.add("Nominatim: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())
+			Typeahead(emptyList(), "nobody", problems.joinToString("; "))
+		}
+	}
+
 	/** Checks a what3words key with one small lookup. Returns what went wrong, or null if it works.
 	 * what3words answers a bad key with a 400/401 and a JSON body explaining why, not just an HTTP error -
 	 * fetchWithError() reads that body instead of throwing it away. */

@@ -36,6 +36,8 @@ interface MapInteractionController {
 	fun zoomIn(steps: Int = 1)
 	fun zoomOut(steps: Int = 1)
 	fun navigateTo(dest: LatLong)
+	/** i3D: the same, with the place's name, so the car can say it and remember it */
+	fun navigateTo(dest: LatLong, name: String) = navigateTo(dest)
 	fun recalcNavigation()
 	fun stopNavigation()
 	/** The knob press: an app that returns true from handlesClick gets click() and the car stays on its screen */
