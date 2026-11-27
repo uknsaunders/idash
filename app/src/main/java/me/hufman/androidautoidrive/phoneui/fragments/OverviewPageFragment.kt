@@ -211,6 +211,33 @@ class OverviewPageFragment: Fragment() {
 			}))
 		}
 
+		// i3D and the i3 Android Auto app: only one connects to the car at a time, chosen here
+		val turn = me.hufman.androidautoidrive.CarTurn
+		val originalThere = turn.installed(ctx, turn.ORIGINAL)
+		if (turn.bothInstalled(ctx) || originalThere) {
+			container.addView(sectionLabel(ctx, R.string.home_section_turn))
+			if (turn.bothInstalled(ctx)) {
+				val aaHasIt = turn.chosen(ctx) == turn.ANDROID_AUTO
+				container.addView(tileView(ctx, Tile(R.drawable.ic_cellphone_android,
+					if (aaHasIt) R.string.home_turn_aa else R.string.home_turn_i3d,
+					if (aaHasIt) R.string.home_turn_aa_sub else R.string.home_turn_i3d_sub, "⇄") {
+					turn.choose(ctx, if (aaHasIt) turn.I3D else turn.ANDROID_AUTO)
+					buildTiles(container)
+				}))
+				container.addView(noteLabel(ctx, R.string.home_turn_note))
+			}
+			if (originalThere) {
+				container.addView(tileView(ctx, Tile(R.drawable.ic_settings_feather, R.string.home_original, R.string.home_original_sub) {
+					try {
+						startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+							android.net.Uri.fromParts("package", turn.ORIGINAL, null)))
+					} catch (e: Exception) {
+						// no app details screen on this phone
+					}
+				}))
+			}
+		}
+
 		// one list for everything the phone has to allow, shown until it is all done
 		if (me.hufman.androidautoidrive.BuildConfig.ANDROID_AUTO_ONLY) {
 			buildAndroidAutoTiles(ctx, container)

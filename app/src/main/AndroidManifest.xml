@@ -44,6 +44,10 @@
         android:protectionLevel="dangerous"/>
 
     <queries>
+        <!-- i3D and the i3 Android Auto app take turns with the car; the original AAIdrive is warned about -->
+        <package android:name="me.hufman.androidautoidrive.i3dash" />
+        <package android:name="me.hufman.androidautoidrive.androidauto" />
+        <package android:name="me.hufman.androidautoidrive" />
         <!-- Voice input for places, names and replies -->
         <intent>
             <action android:name="android.speech.RecognitionService" />
@@ -1121,6 +1125,17 @@
         </receiver>
 
         <receiver android:name=".phoneui.fragments.NotificationPageFragment$CustomActionListener" />
+
+        <!-- i3D and the i3 Android Auto app: which one connects to the car -->
+        <receiver android:name=".CarTurn$Receiver" android:exported="true">
+            <intent-filter>
+                <action android:name="me.hufman.androidautoidrive.CAR_TURN_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <provider
+            android:authorities="${applicationId}.carturn"
+            android:name=".CarTurn$Provider"
+            android:exported="true" />
 
         <receiver
             android:name=".A2DPBroadcastReceiver"

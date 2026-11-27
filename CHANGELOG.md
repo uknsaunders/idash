@@ -3,6 +3,12 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 27 November 2026, i3D and the Android Auto app take turns
+
+- **Only one app signs in to the car:** i3D and the i3 Android Auto app both hear MyBMW when the car connects. If both sign in at the same moment, the car stops answering either of them, which is what the Android Auto app's connection log showed on 27 November. Now only one connects. The other writes "...is letting ... connect to the car" in its log and stays out of the way.
+- **Choosing which:** when both are installed, both home screens have an **In the car** tile showing which one connects; tap it to swap. i3D keeps the choice and the Android Auto app asks it, so the two always agree. If the car is already connected when you swap, unplug the cable and plug it back in.
+- **The original AAIdrive:** if it's still installed, the home screen and the connection log say so, because it also signs in at the same time. The tile opens its app settings to uninstall or force stop it.
+
 ## 18 November 2026, the Android Auto app on its own branch
 
 - The `android-auto` branch now builds only **i3 Android Auto**. The i3D dash, its web pages, the desk simulator and the "send to car" share target are gone from this branch; they stay on `main`.

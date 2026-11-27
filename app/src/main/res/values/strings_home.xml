@@ -6,6 +6,14 @@
     <string name="home_android_auto_ready">Set up. In the car, choose Android Auto under ConnectedDrive</string>
     <string name="home_android_auto_mic">Microphone</string>
     <string name="home_android_auto_mic_sub">Tap to allow, for the Google Assistant and calls through Android Auto</string>
+    <string name="home_section_turn">In the car</string>
+    <string name="home_turn_i3d">i3D connects to the car</string>
+    <string name="home_turn_i3d_sub">Tap to let the i3 Android Auto app connect instead</string>
+    <string name="home_turn_aa">The i3 Android Auto app connects to the car</string>
+    <string name="home_turn_aa_sub">Tap to let i3D connect instead</string>
+    <string name="home_turn_note">Only one of them can connect at a time: if both sign in to the car together, the car stops answering. If the car is already connected when you change this, unplug the cable and plug it back in.</string>
+    <string name="home_original">The original AAIdrive is installed too</string>
+    <string name="home_original_sub">It signs in to the car at the same time, which can stop this app connecting. Tap, then Uninstall or Force stop.</string>
     <string name="home_send_sub">A place, postcode, what3words or a Google Maps link</string>
     <string name="home_music_sub">Choose which music apps show in the car</string>
     <string name="home_notifications_sub">Messages and alerts on the car screen</string>
