@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the standalone build, so it can be told apart from an older i3 Dash install -->
+    <!-- the name on the phone, in Android's settings and on the connection notification -->
     <string name="app_name">i3D</string>
+    <string name="notification_title">i3D</string>
 </resources>

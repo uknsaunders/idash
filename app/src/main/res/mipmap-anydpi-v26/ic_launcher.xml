@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- i3D: a gauge over "i3D" on blue. The i3 Android Auto app has its own icon (a screen with AA, on green) -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <foreground android:drawable="@drawable/ic_launcher_cropped" />
+    <background android:drawable="@color/i3d_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_i3d_fg" />
+    <monochrome android:drawable="@drawable/ic_launcher_i3d_fg" />
 </adaptive-icon>

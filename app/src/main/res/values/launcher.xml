@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- i3D's launcher icon: BMW-style blue behind the gauge and name -->
+    <color name="i3d_launcher_background">#1C69D4</color>
+</resources>
