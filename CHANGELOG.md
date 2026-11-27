@@ -3,6 +3,12 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 27 November 2026, a tidier phone home screen
+
+- **One setup checklist:** notifications, calls, voice, keeping i3D running, and the optional extra services, always shown with a count ("3 of 4 done"). Each step that's done turns green with a tick; the rest say what to tap. When everything's done the heading says "All set up".
+- **Keep running on the drive:** a new step asks Android not to stop i3D to save battery, which can cut the car link mid-drive.
+- **AAIdrive's own settings and car apps** are folded away under one **Original AAIdrive settings** tile at the bottom. i3D doesn't need any of them.
+
 ## 27 November 2026, a name and an icon of its own
 
 - **i3D has its own icon:** a white gauge over "i3D" on blue, replacing AAIdrive's globe. The i3 Android Auto app gets a different one (a screen with "AA" on green), so the two can't be mixed up on the phone. Phones that colour their icons to match the wallpaper get a matching version too.

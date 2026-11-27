@@ -21,9 +21,13 @@
     <string name="home_settings_sub">Language, analytics, advanced</string>
     <string name="home_support_sub">Help and about</string>
     <string name="home_section_main">i3D</string>
-    <string name="home_section_setup">Finish setting up</string>
-    <string name="home_section_extras">Original AAIdrive apps</string>
-    <string name="home_extras_note">Optional. Each of these is a separate entry in the car\'s menus. i3D does not need them.</string>
+    <string name="home_section_setup">Set up · %1$d of %2$d done</string>
+    <string name="home_section_setup_done">All set up</string>
+    <string name="home_section_advanced">Advanced</string>
+    <string name="home_advanced">Original AAIdrive settings</string>
+    <string name="home_advanced_hide">Hide AAIdrive settings</string>
+    <string name="home_advanced_sub">Not needed for i3D: car data, language, and AAIdrive\'s own car apps</string>
+    <string name="home_extras_note">Left from AAIdrive, which i3D is built on. i3D works without changing any of these.</string>
     <string name="home_car_note">Everything else happens in the car: press the knob for places, calls, music and video.</string>
     <string name="home_setup_notifications">Music, alerts and calls on the car screen</string>
     <string name="home_setup_notifications_sub">Tap, switch on i3D, then Allow</string>
@@ -56,4 +60,13 @@
     <string name="home_voice_sub">Tap to allow speaking a place, name or reply, and driving to your next appointment</string>
     <string name="home_calls">Calls and contacts</string>
     <string name="home_calls_sub">Tap to allow answering, hanging up and dialling from the car</string>
+    <string name="home_setup_notifications_done">Done: music, messages and calls can reach the car</string>
+    <string name="home_calls_done">Done: answer, hang up and dial from the car</string>
+    <string name="home_voice_done">Done: speak places, names and replies</string>
+    <string name="home_battery">Keep running on the drive</string>
+    <string name="home_battery_sub">Tap, then Allow, so Android doesn\'t stop i3D and drop the car link</string>
+    <string name="home_battery_done">Done: Android won\'t stop i3D to save battery</string>
+    <string name="home_keys">Extra services (optional)</string>
+    <string name="home_keys_sub">Google search, live charger status and what3words. i3D works without them</string>
+    <string name="home_keys_done">Done: your keys are saved. Tap to change them</string>
 </resources>

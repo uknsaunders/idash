@@ -21,6 +21,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import me.hufman.androidautoidrive.ConnectionLog
 import me.hufman.androidautoidrive.R
+import me.hufman.androidautoidrive.carapp.dash.DashStore
 import me.hufman.androidautoidrive.carapp.dash.SendDestinationActivity
 import me.hufman.androidautoidrive.phoneui.viewmodels.ConnectionStatusModel
 import me.hufman.androidautoidrive.phoneui.viewmodels.activityViewModels
@@ -29,7 +30,8 @@ import me.hufman.androidautoidrive.phoneui.viewmodels.activityViewModels
 class OverviewPageFragment: Fragment() {
 	private val viewModel by activityViewModels<ConnectionStatusModel> { ConnectionStatusModel.Factory(requireContext().applicationContext) }
 
-	private class Tile(val icon: Int, val title: Int, val sub: Int, val mark: String = "›", val action: () -> Unit)
+	/** [done] tiles are green with a tick; [optional] ones that aren't done are plain, not a to-do */
+	private class Tile(val icon: Int, val title: Int, val sub: Int, val mark: String = "›", val done: Boolean = false, val action: () -> Unit)
 
 	companion object {
 		const val PROBLEM_SHOWN_FOR = 30 * 60 * 1000L
@@ -239,83 +241,113 @@ class OverviewPageFragment: Fragment() {
 			}
 		}
 
-		// one list for everything the phone has to allow, shown until it is all done
+		// one checklist for everything i3D needs from the phone: green with a tick when done, tap to fix when not
 		val notificationsOk = hasNotificationAccess(ctx)
 		val callsOk = hasCallAccess(ctx)
 		val voiceOk = hasVoiceAccess(ctx)
-		if (!notificationsOk || !callsOk || !voiceOk) {
-			container.addView(sectionLabel(ctx, R.string.home_section_setup))
-			if (notificationsOk) {
-				container.addView(tileView(ctx, Tile(R.drawable.ic_bell_feather, R.string.home_setup_notifications, R.string.home_setup_done, "✓") {}))
-			} else {
-				// Android locks this switch for apps installed outside the Play Store, and only offers the unlock
-				// after the switch has been tried once. So: try it, unlock it, switch it on.
-				val locked = settingsLocked(ctx)
-				if (locked) container.addView(noteLabel(ctx, R.string.home_setup_locked_note))
-				container.addView(tileView(ctx, Tile(R.drawable.ic_bell_feather,
-					if (locked) R.string.home_setup_try else R.string.home_setup_notifications,
-					if (locked) R.string.home_setup_try_sub else R.string.home_setup_notifications_sub) {
+		val batteryOk = runsInBackground(ctx)
+		val keysOk = DashStore.googleKey(ctx).isNotBlank() || DashStore.ocmKey(ctx).isNotBlank() || DashStore.w3wKey(ctx).isNotBlank()
+		val needed = listOf(notificationsOk, callsOk, voiceOk, batteryOk)
+		container.addView(sectionLabel(ctx, ctx.getString(if (needed.all { it }) R.string.home_section_setup_done else R.string.home_section_setup,
+			needed.count { it }, needed.size)))
+		if (notificationsOk) {
+			container.addView(tileView(ctx, Tile(R.drawable.ic_bell_feather, R.string.home_setup_notifications, R.string.home_setup_notifications_done, "✓", true) {
+				openNotificationAccess(ctx)
+			}))
+		} else {
+			// Android locks this switch for apps installed outside the Play Store, and only offers the unlock
+			// after the switch has been tried once. So: try it, unlock it, switch it on.
+			val locked = settingsLocked(ctx)
+			if (locked) container.addView(noteLabel(ctx, R.string.home_setup_locked_note))
+			container.addView(tileView(ctx, Tile(R.drawable.ic_bell_feather,
+				if (locked) R.string.home_setup_try else R.string.home_setup_notifications,
+				if (locked) R.string.home_setup_try_sub else R.string.home_setup_notifications_sub) {
+				openNotificationAccess(ctx)
+			}))
+			if (locked) {
+				container.addView(tileView(ctx, Tile(R.drawable.ic_settings_feather, R.string.home_setup_unlock, R.string.home_setup_unlock_sub) {
+					openAppDetails(ctx)
+				}))
+				container.addView(tileView(ctx, Tile(R.drawable.ic_bell_feather, R.string.home_setup_switch, R.string.home_setup_switch_sub) {
 					openNotificationAccess(ctx)
 				}))
-				if (locked) {
-					container.addView(tileView(ctx, Tile(R.drawable.ic_settings_feather, R.string.home_setup_unlock, R.string.home_setup_unlock_sub) {
-						try {
-							startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-								android.net.Uri.fromParts("package", ctx.packageName, null)))
-						} catch (e: Exception) {
-							// no app details screen on this phone
-						}
-					}))
-					container.addView(tileView(ctx, Tile(R.drawable.ic_bell_feather, R.string.home_setup_switch, R.string.home_setup_switch_sub) {
-						openNotificationAccess(ctx)
-					}))
-				}
 			}
-			container.addView(tileView(ctx, Tile(R.drawable.ic_cellphone_android, R.string.home_calls,
-				if (callsOk) R.string.home_setup_done else R.string.home_calls_sub,
-				if (callsOk) "✓" else "›") {
-				if (!callsOk) requestPermissions(callPermissions, 42)
-			}))
-			container.addView(tileView(ctx, Tile(R.drawable.ic_mic_feather, R.string.home_voice,
-				if (voiceOk) R.string.home_setup_done else R.string.home_voice_sub,
-				if (voiceOk) "✓" else "›") {
-				if (!voiceOk) requestPermissions(voicePermissions, 43)
-			}))
 		}
-
-		val main = listOf(
-			Tile(R.drawable.ic_send_feather, R.string.home_send, R.string.home_send_sub) {
-				startActivity(Intent(ctx, SendDestinationActivity::class.java))
-			}
-		)
-
-		// the original AAIdrive apps still work, but each is a separate entry in the car's menus
-		val extras = mutableListOf(
-			Tile(R.drawable.ic_music_feather, R.string.menu_music, R.string.home_music_sub) { nav.navigate(R.id.nav_music) },
-			Tile(R.drawable.ic_bell_feather, R.string.menu_notifications, R.string.home_notifications_sub) { nav.navigate(R.id.nav_notifications) },
-			Tile(R.drawable.ic_navigation_feather, R.string.menu_navigation, R.string.home_navigation_sub) { nav.navigate(R.id.nav_navigation) }
-		)
-		if (mapVisible) {
-			extras.add(Tile(R.drawable.ic_map_feather, R.string.menu_maps, R.string.home_maps_sub) { nav.navigate(R.id.nav_maps) })
-		}
-		extras.add(Tile(R.drawable.ic_calendar_feather, R.string.menu_calendar, R.string.home_calendar_sub) { nav.navigate(R.id.nav_calendar) })
-		extras.add(Tile(R.drawable.ic_mic_feather, R.string.menu_assistants, R.string.home_assistants_sub) { nav.navigate(R.id.nav_assistants) })
-		extras.add(Tile(R.drawable.ic_outline_extension_24, R.string.menu_addons, R.string.home_addons_sub) { nav.navigate(R.id.nav_addons) })
-
-		val more = listOf(
-			Tile(R.drawable.ic_baseline_directions_car_24, R.string.menu_carinfo, R.string.home_carinfo_sub) { nav.navigate(R.id.nav_carinfo) },
-			Tile(R.drawable.ic_settings_feather, R.string.menu_settings, R.string.home_settings_sub) { nav.navigate(R.id.nav_settings) },
-			Tile(R.drawable.ic_heart_feather, R.string.menu_support, R.string.home_support_sub) { nav.navigate(R.id.nav_support) }
-		)
+		container.addView(tileView(ctx, Tile(R.drawable.ic_cellphone_android, R.string.home_calls,
+			if (callsOk) R.string.home_calls_done else R.string.home_calls_sub, if (callsOk) "✓" else "›", callsOk) {
+			if (callsOk) openAppDetails(ctx) else requestPermissions(callPermissions, 42)
+		}))
+		container.addView(tileView(ctx, Tile(R.drawable.ic_mic_feather, R.string.home_voice,
+			if (voiceOk) R.string.home_voice_done else R.string.home_voice_sub, if (voiceOk) "✓" else "›", voiceOk) {
+			if (voiceOk) openAppDetails(ctx) else requestPermissions(voicePermissions, 43)
+		}))
+		container.addView(tileView(ctx, Tile(R.drawable.ic_settings_feather, R.string.home_battery,
+			if (batteryOk) R.string.home_battery_done else R.string.home_battery_sub, if (batteryOk) "✓" else "›", batteryOk) {
+			if (!batteryOk) askToRunInBackground(ctx) else openAppDetails(ctx)
+		}))
+		// optional: keys for better search, live charger availability and what3words, kept on the Send to car screen
+		container.addView(tileView(ctx, Tile(R.drawable.ic_send_feather, R.string.home_keys,
+			if (keysOk) R.string.home_keys_done else R.string.home_keys_sub, if (keysOk) "✓" else "›", keysOk) {
+			startActivity(Intent(ctx, SendDestinationActivity::class.java))
+		}))
 
 		container.addView(sectionLabel(ctx, R.string.home_section_main))
-		main.forEach { container.addView(tileView(ctx, it)) }
+		container.addView(tileView(ctx, Tile(R.drawable.ic_send_feather, R.string.home_send, R.string.home_send_sub) {
+			startActivity(Intent(ctx, SendDestinationActivity::class.java))
+		}))
 		container.addView(noteLabel(ctx, R.string.home_car_note))
-		container.addView(sectionLabel(ctx, R.string.home_section_more))
-		more.forEach { container.addView(tileView(ctx, it)) }
-		container.addView(sectionLabel(ctx, R.string.home_section_extras))
-		container.addView(noteLabel(ctx, R.string.home_extras_note))
-		extras.forEach { container.addView(tileView(ctx, it)) }
+
+		// AAIdrive's own pages: i3D doesn't need them, so they're folded away behind one tile
+		container.addView(sectionLabel(ctx, R.string.home_section_advanced))
+		container.addView(tileView(ctx, Tile(R.drawable.ic_settings_feather,
+			if (showAdvanced) R.string.home_advanced_hide else R.string.home_advanced,
+			R.string.home_advanced_sub, if (showAdvanced) "⌃" else "⌄") {
+			showAdvanced = !showAdvanced
+			buildTiles(container)
+		}))
+		if (showAdvanced) {
+			container.addView(noteLabel(ctx, R.string.home_extras_note))
+			val advanced = mutableListOf(
+				Tile(R.drawable.ic_baseline_directions_car_24, R.string.menu_carinfo, R.string.home_carinfo_sub) { nav.navigate(R.id.nav_carinfo) },
+				Tile(R.drawable.ic_settings_feather, R.string.menu_settings, R.string.home_settings_sub) { nav.navigate(R.id.nav_settings) },
+				Tile(R.drawable.ic_music_feather, R.string.menu_music, R.string.home_music_sub) { nav.navigate(R.id.nav_music) },
+				Tile(R.drawable.ic_bell_feather, R.string.menu_notifications, R.string.home_notifications_sub) { nav.navigate(R.id.nav_notifications) },
+				Tile(R.drawable.ic_navigation_feather, R.string.menu_navigation, R.string.home_navigation_sub) { nav.navigate(R.id.nav_navigation) }
+			)
+			if (mapVisible) advanced.add(Tile(R.drawable.ic_map_feather, R.string.menu_maps, R.string.home_maps_sub) { nav.navigate(R.id.nav_maps) })
+			advanced.add(Tile(R.drawable.ic_calendar_feather, R.string.menu_calendar, R.string.home_calendar_sub) { nav.navigate(R.id.nav_calendar) })
+			advanced.add(Tile(R.drawable.ic_mic_feather, R.string.menu_assistants, R.string.home_assistants_sub) { nav.navigate(R.id.nav_assistants) })
+			advanced.add(Tile(R.drawable.ic_outline_extension_24, R.string.menu_addons, R.string.home_addons_sub) { nav.navigate(R.id.nav_addons) })
+			advanced.add(Tile(R.drawable.ic_heart_feather, R.string.menu_support, R.string.home_support_sub) { nav.navigate(R.id.nav_support) })
+			advanced.forEach { container.addView(tileView(ctx, it)) }
+		}
+	}
+
+	private var showAdvanced = false
+
+	private fun openAppDetails(ctx: Context) {
+		try {
+			startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+				android.net.Uri.fromParts("package", ctx.packageName, null)))
+		} catch (e: Exception) {
+			// no app details screen on this phone
+		}
+	}
+
+	/** Android stops apps it thinks are idle, which can cut the car link mid-drive: i3D asks to be left running */
+	private fun runsInBackground(ctx: Context): Boolean {
+		val power = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+		return power.isIgnoringBatteryOptimizations(ctx.packageName)
+	}
+
+	@android.annotation.SuppressLint("BatteryLife")
+	private fun askToRunInBackground(ctx: Context) {
+		try {
+			startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+				android.net.Uri.fromParts("package", ctx.packageName, null)))
+		} catch (e: Exception) {
+			openAppDetails(ctx)
+		}
 	}
 
 	private fun noteLabel(ctx: Context, text: Int) = TextView(ctx).apply {
@@ -336,7 +368,9 @@ class OverviewPageFragment: Fragment() {
 		return c
 	}
 
-	private fun sectionLabel(ctx: Context, text: Int) = TextView(ctx).apply {
+	private fun sectionLabel(ctx: Context, text: Int) = sectionLabel(ctx, ctx.getString(text))
+
+	private fun sectionLabel(ctx: Context, text: String) = TextView(ctx).apply {
 		setText(text)
 		setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
 		isAllCaps = true
@@ -353,7 +387,7 @@ class OverviewPageFragment: Fragment() {
 			gravity = Gravity.CENTER_VERTICAL
 			minimumHeight = dp(76)
 			setPadding(dp(16), dp(12), dp(16), dp(12))
-			background = ContextCompat.getDrawable(ctx, R.drawable.bg_tile)
+			background = ContextCompat.getDrawable(ctx, if (tile.done) R.drawable.bg_tile_done else R.drawable.bg_tile)
 			isClickable = true
 			isFocusable = true
 			val tv = TypedValue()
@@ -367,7 +401,7 @@ class OverviewPageFragment: Fragment() {
 		}
 		val icon = ImageView(ctx).apply {
 			setImageResource(tile.icon)
-			ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.colorPrimary)))
+			ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(ContextCompat.getColor(ctx, if (tile.done) R.color.setup_done else R.color.colorPrimary)))
 			layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(16) }
 		}
 		val texts = LinearLayout(ctx).apply {
@@ -387,7 +421,7 @@ class OverviewPageFragment: Fragment() {
 		val chevron = TextView(ctx).apply {
 			text = tile.mark
 			setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
-			setTextColor(themeColors(ctx, android.R.attr.textColorSecondary))
+			if (tile.done) setTextColor(ContextCompat.getColor(ctx, R.color.setup_done)) else setTextColor(themeColors(ctx, android.R.attr.textColorSecondary))
 		}
 		row.addView(icon); row.addView(texts); row.addView(chevron)
 		return row

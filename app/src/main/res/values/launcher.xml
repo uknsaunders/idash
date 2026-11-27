@@ -2,4 +2,6 @@
 <resources>
     <!-- i3D's launcher icon: BMW-style blue behind the gauge and name -->
     <color name="i3d_launcher_background">#1C69D4</color>
+    <!-- setup steps that are done, on the phone's home screen -->
+    <color name="setup_done">#2E9E4F</color>
 </resources>

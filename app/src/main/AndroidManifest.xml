@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Connect to localhost, fetch some images, talk to Spotify Web API -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Run the Foreground Notification to stay in memory -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
