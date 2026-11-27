@@ -330,19 +330,13 @@ const USABLE_KWH=store.get('usableKwh',27.2);   // 94 Ah pack; 60 Ah = 18.8, 120
 const PAINTS=['mineral-grey','capparis-white','fluid-black','ionic-silver','laurus-grey','melbourne-red','imperial-blue','galvanic-gold','jucaro-beige'];
 const PAINT_NAMES=['Mineral Grey','Capparis White','Fluid Black','Ionic Silver','Laurus Grey','Melbourne Red','Imperial Blue','Galvanic Gold','Jucaro Beige'];
 const BELTS=['black','body','frozen-grey','i-blue'],BELT_NAMES=['Black','Body colour','Frozen Grey','BMW i Blue'];
-// 0-35: body*4+belt from BMW's colours; 36: a photo of the owner's own car (Protonic Blue, black bonnet and roof)
+// 0-35: body*4+belt from BMW's colours; 36: the owner's own car, Protonic Blue with a black bonnet and roof
 const YOUR_CAR=36;
 let paint=store.get('paint',YOUR_CAR);
-// where the cabin dot and tyre rings sit on each picture, as % of its width and height
-const SPOTS={stock:{cab:[72.3,22,80,22],fl:[18,75],fr:[57.7,76],rl:[78,66],rr:[93,68]},
-  photo:{cab:[77,17,85,17],fl:[15,73],fr:[65.3,78],rl:[81.6,47],rr:[88.3,50]}};
-function carName(){if(paint===YOUR_CAR)return ['Your car','Protonic Blue · black bonnet & roof'];const b=Math.floor(paint/4)%9,e=paint%4;return [PAINT_NAMES[b],BELT_NAMES[e]+' bonnet & roof']}
+function carName(){if(paint===YOUR_CAR)return ['Protonic Blue','Black bonnet & roof · your car'];const b=Math.floor(paint/4)%9,e=paint%4;return [PAINT_NAMES[b],BELT_NAMES[e]+' bonnet & roof']}
 function paintCar(){
-  const mine=paint===YOUR_CAR,b=Math.floor(paint/4)%9,e=paint%4,sp=mine?SPOTS.photo:SPOTS.stock;
-  $('#car').src=mine?'cars/your-car.webp':'cars/'+PAINTS[b]+'--'+BELTS[e]+'.webp';
-  const put=(el,x,y)=>{if(el){el.style.left=x+'%';el.style.top=y+'%'}};
-  put(document.querySelector('.carwrap .dot'),sp.cab[0],sp.cab[1]);put($('#tgCabin'),sp.cab[2],sp.cab[3]);
-  ['fl','fr','rl','rr'].forEach(k=>put($('#ty-'+k),sp[k][0],sp[k][1]));
+  const b=Math.floor(paint/4)%9,e=paint%4;
+  $('#car').src=paint===YOUR_CAR?'cars/protonic-blue--black.webp':'cars/'+PAINTS[b]+'--'+BELTS[e]+'.webp';
 }
 paintCar();
 
@@ -796,7 +790,7 @@ function settingsMenu(sel){
   const iDisplay=cards.length;
   cards.push({label:'Display',icon:'Display',note:THEME_NAMES[t],act(){store.set('theme',THEMES[(THEMES.indexOf(t)+1)%3]);mapTheme();settingsMenu(iDisplay)}});
   const iColour=cards.length;
-  cards.push({label:'Car picture',icon:'Car',note:paint===YOUR_CAR?'Your car (photo)':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){paint=(paint+1)%37;store.set('paint',paint);paintCar();settingsMenu(iColour)}});
+  cards.push({label:'Car picture',icon:'Car',note:paint===YOUR_CAR?'Your car: Protonic Blue · Black':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){paint=(paint+1)%37;store.set('paint',paint);paintCar();settingsMenu(iColour)}});
   cards.push({label:'Battery',icon:'Battery',note:D.soc!=null?f(D.soc)+'%':'',act:batteryMenu});
   if(menuData(true).videos.length)cards.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
   openCardMenu('Settings',cards,sel==null?1:sel);

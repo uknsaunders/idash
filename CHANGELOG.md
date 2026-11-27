@@ -5,7 +5,7 @@ Newest first. The app is built automatically and published as `i3-dash.apk` on t
 
 ## 27 November 2026, your own car and your own chargers
 
-- **Your car:** the Car and Info screens show a photo of the actual car (Protonic Blue, black bonnet and roof) instead of a stock picture. The number plate is blanked, because the app's files are public. Settings › Car picture still cycles through BMW's colours, with Your car (photo) as the last choice.
+- **Your car:** the Car and Info screens show an i3 in your car's colours, Protonic Blue with a black bonnet and roof, drawn the same way as BMW's other colours. Settings › Car picture still cycles through BMW's colours, with yours as the last choice.
 - **Nearest charger:** the first item in the Chargers menu, one press to drive there.
 - **Your chargers:** pressing any charger now offers Drive here or Save to your chargers. Saved ones are listed next, nearest first, with a star, both in the menu and on the Chargers screen, with their points, power and free/in-use status when Open Charge Map has them.
 
