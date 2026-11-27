@@ -3,6 +3,12 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 27 November 2026, your own car and your own chargers
+
+- **Your car:** the Car and Info screens show a photo of the actual car (Protonic Blue, black bonnet and roof) instead of a stock picture. The number plate is blanked, because the app's files are public. Settings › Car picture still cycles through BMW's colours, with Your car (photo) as the last choice.
+- **Nearest charger:** the first item in the Chargers menu, one press to drive there.
+- **Your chargers:** pressing any charger now offers Drive here or Save to your chargers. Saved ones are listed next, nearest first, with a star, both in the menu and on the Chargers screen, with their points, power and free/in-use status when Open Charge Map has them.
+
 ## 27 November 2026, a tidier phone home screen
 
 - **One setup checklist:** notifications, calls, voice, keeping i3D running, and the optional extra services, always shown with a count ("3 of 4 done"). Each step that's done turns green with a tick; the rest say what to tap. When everything's done the heading says "All set up".

@@ -330,8 +330,20 @@ const USABLE_KWH=store.get('usableKwh',27.2);   // 94 Ah pack; 60 Ah = 18.8, 120
 const PAINTS=['mineral-grey','capparis-white','fluid-black','ionic-silver','laurus-grey','melbourne-red','imperial-blue','galvanic-gold','jucaro-beige'];
 const PAINT_NAMES=['Mineral Grey','Capparis White','Fluid Black','Ionic Silver','Laurus Grey','Melbourne Red','Imperial Blue','Galvanic Gold','Jucaro Beige'];
 const BELTS=['black','body','frozen-grey','i-blue'],BELT_NAMES=['Black','Body colour','Frozen Grey','BMW i Blue'];
-let paint=store.get('paint',0); // index into body*4+belt
-function paintCar(){const b=Math.floor(paint/4)%9,e=paint%4;$('#car').src='cars/'+PAINTS[b]+'--'+BELTS[e]+'.webp'}
+// 0-35: body*4+belt from BMW's colours; 36: a photo of the owner's own car (Protonic Blue, black bonnet and roof)
+const YOUR_CAR=36;
+let paint=store.get('paint',YOUR_CAR);
+// where the cabin dot and tyre rings sit on each picture, as % of its width and height
+const SPOTS={stock:{cab:[72.3,22,80,22],fl:[18,75],fr:[57.7,76],rl:[78,66],rr:[93,68]},
+  photo:{cab:[77,17,85,17],fl:[15,73],fr:[65.3,78],rl:[81.6,47],rr:[88.3,50]}};
+function carName(){if(paint===YOUR_CAR)return ['Your car','Protonic Blue · black bonnet & roof'];const b=Math.floor(paint/4)%9,e=paint%4;return [PAINT_NAMES[b],BELT_NAMES[e]+' bonnet & roof']}
+function paintCar(){
+  const mine=paint===YOUR_CAR,b=Math.floor(paint/4)%9,e=paint%4,sp=mine?SPOTS.photo:SPOTS.stock;
+  $('#car').src=mine?'cars/your-car.webp':'cars/'+PAINTS[b]+'--'+BELTS[e]+'.webp';
+  const put=(el,x,y)=>{if(el){el.style.left=x+'%';el.style.top=y+'%'}};
+  put(document.querySelector('.carwrap .dot'),sp.cab[0],sp.cab[1]);put($('#tgCabin'),sp.cab[2],sp.cab[3]);
+  ['fl','fr','rl','rr'].forEach(k=>put($('#ty-'+k),sp[k][0],sp[k][1]));
+}
 paintCar();
 
 /* ---------- live data from the car ---------- */
@@ -393,7 +405,7 @@ function showPage(){
 }
 // the line at the top of every section: its name, and what the knob does there
 const TITLES={Map:'Navigate',Info:'Settings',Alerts:'Phone alerts',Journey:'Journeys and costs',Chargers:'Chargers nearby'};
-function hasOptions(){const p=PAGES[page];return !!D.call||p==='Music'||p==='Map'||p==='Call'||p==='Info'||(p==='Chargers'&&chargers.length>0)||(p==='Alerts'&&(D.notes||[]).length>0)}
+function hasOptions(){const p=PAGES[page];return !!D.call||p==='Music'||p==='Map'||p==='Call'||p==='Info'||(p==='Chargers'&&(chargers.length>0||favChargers().length>0))||(p==='Alerts'&&(D.notes||[]).length>0)}
 function drawTitle(){const p=PAGES[page];H('#tabs',`<b>${TITLES[p]||p}</b><span><i>Press the knob</i> for ${hasOptions()?'options and Home':'the Home screen'}</span>`)}
 // the car is under way: message text stays off the screen and long lists get shorter
 const moving=()=>(D.speedKmh||0)>3;
@@ -401,10 +413,10 @@ const MOVING_ROWS=12;
 function drawPanel(){
   const p=PAGES[page],el={set innerHTML(v){H('#panel',v)}};
   if(p==='Chargers'){
-    const near=nearChargers(5);
-    const rows=near.length?near.map(n=>`<div class="al-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="al-t">${esc(n.c.name)}</div><div class="al-app" style="white-space:nowrap">${esc(fmtD(n.d*1.25))}${n.c.info?' · '+esc(n.c.info):''}</div></div>`).join(''):
+    const yours=yourChargers().slice(0,3),near=nearChargers(8).filter(n=>!isFavCharger(n.c)).slice(0,5-yours.length),list=yours.concat(near);
+    const rows=list.length?list.map(n=>`<div class="al-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="al-t">${isFavCharger(n.c)?'★ ':''}${esc(n.c.name)}</div><div class="al-app" style="white-space:nowrap">${esc(chgNote(n))}</div></div>`).join(''):
       `<div style="color:var(--soft);font-size:20px">${pos?'Looking for charging points nearby…':'Waiting for the car\'s position.'}</div>`;
-    el.innerHTML=`<div class="frost"><h2>Chargers nearby</h2><div class="al">${rows}</div><div class="hint">${near.length?'<b style="color:var(--hi)">Press the knob</b> to drive to one · ':''}${D.soc!=null?f(D.soc)+'% in the battery':''}</div></div>`;
+    el.innerHTML=`<div class="frost"><h2>${yours.length?'Your chargers &amp; nearby':'Chargers nearby'}</h2><div class="al">${rows}</div><div class="hint">${list.length?'<b style="color:var(--hi)">Press the knob</b> for the nearest, or to save your own · ':''}${D.soc!=null?f(D.soc)+'% in the battery':''}</div></div>`;
   }else if(p==='Journey'){
     const all=trips.slice();if(J&&J.km>0.3)all.unshift({start:J.start,km:J.km,kwh:J.kwh,now:true});
     const now=Date.now(),day=864e5,midnight=new Date().setHours(0,0,0,0);
@@ -443,9 +455,9 @@ function drawPanel(){
       `<div style="color:var(--soft);font-size:20px">${D.notes===null||D.notes===undefined?'Open the i3D app on your phone and finish the setup list to see your alerts here.':'No new alerts.'}</div>`;
     el.innerHTML=`<div class="frost"><h2>Phone alerts</h2><div class="al">${rows}</div><div class="hint" style="font-size:15px">${moving()?'Message text is hidden while driving · press the knob to hear it':'Newest first · press the knob to hear or answer them'}</div></div>`;
   }else if(p==='Info'){
-    const b=Math.floor(paint/4)%9,e=paint%4;
+    const [nm,sub]=carName();
     el.innerHTML=`<div class="frost" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(180deg,transparent 50%,var(--bg) 64%);justify-content:flex-end">
-      <h2>${PAINT_NAMES[b]}</h2><div style="color:var(--soft)">${BELT_NAMES[e]} bonnet &amp; roof</div>
+      <h2>${esc(nm)}</h2><div style="color:var(--soft)">${esc(sub)}</div>
       <div class="hint" style="margin-top:6px;font-size:15px;color:var(--soft)">Press the knob for display, colour and battery</div></div>`;
   }else el.innerHTML='';
 }
@@ -606,9 +618,33 @@ function nearChargers(count){
   if(!pos)return [];
   return chargers.map(c=>({c,d:hav(pos,[c.lon,c.lat])})).sort((a,b)=>a.d-b.d).slice(0,count);
 }
+/* your chargers: the ones you use, saved from the car and listed first with a star */
+const chgKey=c=>(+c.lat).toFixed(4)+','+(+c.lon).toFixed(4);
+const favChargers=()=>store.get('chg.favs',[]);
+const isFavCharger=c=>favChargers().some(f=>f.k===chgKey(c));
+function toggleFavCharger(c){
+  const f=favChargers(),k=chgKey(c),i=f.findIndex(x=>x.k===k);
+  if(i>=0)f.splice(i,1);else f.push({k,lat:c.lat,lon:c.lon,name:c.name});
+  store.set('chg.favs',f.slice(-12));return i<0;
+}
+// saved chargers nearest first, with today's details (points, power, free or in use) when they're in the latest list
+function yourChargers(){
+  return favChargers().map(x=>{const c=chargers.find(y=>chgKey(y)===x.k)||x;return {c,d:pos?hav(pos,[c.lon,c.lat]):0}}).sort((a,b)=>a.d-b.d);
+}
+const chgNote=n=>(pos?fmtD(n.d*1.25):'')+(n.c.info?(pos?' · ':'')+n.c.info:'');
+function chargerMenu(n,back){
+  const fav=isFavCharger(n.c);
+  openMenu(n.c.name,[
+    {label:'Drive here',note:chgNote(n),act(){goTo({lat:n.c.lat,lon:n.c.lon,name:n.c.name})}},
+    {label:fav?'Remove from your chargers':'Save to your chargers',note:fav?'':'listed first, with a star',act(){toast(toggleFavCharger(n.c)?'Saved to your chargers':'Removed from your chargers');back()}},
+    {label:'‹ Back',act:back}],0);
+}
 function chargersMenu(){
-  const it=start(),first=it.length;
-  nearChargers(8).forEach(n=>it.push({label:n.c.name,note:fmtD(n.d*1.25)+(n.c.info?' · '+n.c.info:''),act(){goTo({lat:n.c.lat,lon:n.c.lon,name:n.c.name})}}));
+  const it=start(),first=it.length,yours=yourChargers(),near=nearChargers(8);
+  // one press to the nearest, then your own chargers, then the rest nearby (each opens drive / save)
+  if(near.length)it.push({label:'Nearest charger',note:near[0].c.name+' · '+chgNote(near[0]),act(){goTo({lat:near[0].c.lat,lon:near[0].c.lon,name:near[0].c.name})}});
+  yours.forEach(n=>it.push({label:'★ '+n.c.name,note:chgNote(n),act(){chargerMenu(n,chargersMenu)}}));
+  near.filter(n=>!isFavCharger(n.c)).forEach(n=>it.push({label:n.c.name,note:chgNote(n),act(){chargerMenu(n,chargersMenu)}}));
   if(it.length===first)it.push({label:'No charging points found yet',dim:1});
   if(route)it.push({label:'Stop navigation',act(){stopNav();closeMenu()}});
   if(chgSrc)it.push({label:'Source',note:chgSrc,dim:1});
@@ -747,7 +783,7 @@ function sectionMenu(){
   if(D.call&&(p==='Call'||!D.call.ongoing)){const it=start();it.push({label:'Close menu',act:closeMenu});openMenu(D.call.ongoing?'Phone call':'Incoming call',it,0);menu.call=true;return}
   if(p==='Music')musicMenu();else if(p==='Map')navMenu();else if(p==='Call')callMenu();
   else if(p==='Alerts'&&(D.notes||[]).length)alertsMenu();
-  else if(p==='Chargers'&&chargers.length)chargersMenu();
+  else if(p==='Chargers'&&(chargers.length||favChargers().length))chargersMenu();
   else if(p==='Info')settingsMenu();
   else if(D.call){const it=start();it.push({label:'Close menu',act:closeMenu});openMenu(TITLES[p]||p,it,it.length-2)}
   else goHome();
@@ -760,7 +796,7 @@ function settingsMenu(sel){
   const iDisplay=cards.length;
   cards.push({label:'Display',icon:'Display',note:THEME_NAMES[t],act(){store.set('theme',THEMES[(THEMES.indexOf(t)+1)%3]);mapTheme();settingsMenu(iDisplay)}});
   const iColour=cards.length;
-  cards.push({label:'Car colour',icon:'Car',note:PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){paint=(paint+1)%36;store.set('paint',paint);paintCar();settingsMenu(iColour)}});
+  cards.push({label:'Car picture',icon:'Car',note:paint===YOUR_CAR?'Your car (photo)':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){paint=(paint+1)%37;store.set('paint',paint);paintCar();settingsMenu(iColour)}});
   cards.push({label:'Battery',icon:'Battery',note:D.soc!=null?f(D.soc)+'%':'',act:batteryMenu});
   if(menuData(true).videos.length)cards.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
   openCardMenu('Settings',cards,sel==null?1:sel);
@@ -1180,7 +1216,7 @@ function drawHome(){
 }
 function openCard(k){
   home=false;page=PAGES.indexOf(k==='Navigate'?'Map':k==='Settings'?'Info':k);showPage();
-  if(D.call&&k==='Call')sectionMenu();else if(k==='Navigate')navMenu();else if(k==='Call')callMenu();else if(k==='Chargers'&&chargers.length)chargersMenu();else if(k==='Music')musicMenu();else if(k==='Settings')settingsMenu();
+  if(D.call&&k==='Call')sectionMenu();else if(k==='Navigate')navMenu();else if(k==='Call')callMenu();else if(k==='Chargers'&&(chargers.length||favChargers().length))chargersMenu();else if(k==='Music')musicMenu();else if(k==='Settings')settingsMenu();
 }
 window.i3hidden=function(){closeMenu()};
 setWxIcon();

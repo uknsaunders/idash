@@ -26,6 +26,7 @@ page, fonts = re.subn(r"url\((['\"]?)fonts/([\w.-]+)\1\)", lambda m: "url(data:f
 assert fonts >= 1, 'no fonts found'
 cars = {f[:-5]: 'data:image/webp;base64,' + b64(os.path.join(app, 'cars', f)) for f in sorted(os.listdir(os.path.join(app, 'cars'))) if f.endswith('.webp')}
 once("'cars/'+PAINTS[b]+'--'+BELTS[e]+'.webp'", "__cars[PAINTS[b]+'--'+BELTS[e]]")
+once("'cars/your-car.webp'", "__cars['your-car']")
 page, first = re.subn(r'src="cars/([\w-]+)\.webp"', lambda m: 'src="%s"' % cars[m.group(1)], page)
 assert first == 1
 once('<head>', '<head>\n<script>window.__cars=%s;</script>\n<script>\n%s</script>' % (json.dumps(cars), read(here, 'engine-top.js')))
