@@ -3,6 +3,12 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 27 November 2026, a name and an icon of its own
+
+- **Named i3 Android Auto on the phone:** it had been called "i3D" by mistake, so it looked like a second copy of i3D.
+- **Its own icon:** a car screen with "AA" on green. i3D has a different one (a gauge over "i3D" on blue). Before, both showed AAIdrive's globe, because the green meant to set this one apart was hidden behind the picture.
+- **The connection notification** says i3 Android Auto instead of AAIdrive.
+
 ## 27 November 2026, i3D and the Android Auto app take turns
 
 - **Only one app signs in to the car:** i3D and the i3 Android Auto app both hear MyBMW when the car connects. If both sign in at the same moment, the car stops answering either of them, which is what the Android Auto app's connection log showed on 27 November. Now only one connects. The other writes "...is letting ... connect to the car" in its log and stays out of the way.

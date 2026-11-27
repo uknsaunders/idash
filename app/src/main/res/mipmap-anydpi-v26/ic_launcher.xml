@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- i3D's icon on green, so the two apps can be told apart -->
+<!-- i3 Android Auto: a car screen with AA, on green. i3D has its own icon (a gauge over "i3D", on blue) -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/aa_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_cropped" />
+    <foreground android:drawable="@drawable/ic_launcher_aa_fg" />
+    <monochrome android:drawable="@drawable/ic_launcher_aa_fg" />
 </adaptive-icon>
