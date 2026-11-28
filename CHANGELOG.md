@@ -3,6 +3,11 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 28 November 2026, six bigger cards, and the microphone
+
+- **Home is your car plus six bigger cards:** Places, Call, Alerts, Music, Journey, Settings. Places takes over from Navigate and Chargers: saved places, speak or type a place, your starred chargers, the nearest charger, all chargers nearby, and toilets, in one list.
+- **Voice from the car:** since Android 14, an app in the background only gets the microphone if its running service says it uses it, so the phone was recording silence while i3D ran in the background. The service now asks for the microphone. Android only allows that when the service starts with i3D open on the phone, so open i3D on the phone once after it starts. If it still hears nothing, the car now says so instead of "Didn't catch that", and the connection log records how loud the loudest sound was.
+
 ## 28 November 2026, a BMW i look
 
 - **New look:** BMW i Blue throughout, on white cards over light grey by day and deep navy at night, with a thin blue lead line under the header like the car's own screen. The chosen card or row glows blue and lifts slightly, and menus slide in.

@@ -335,6 +335,9 @@ class MainService: Service() {
 		}
 	}
 
+	/** Whether the service was allowed to use the microphone in the background, for voice input from the car */
+	@Volatile var micInBackground = false
+
 	fun startForegroundService(id: Int, notification: Notification) {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 			// "Connected device" has no time limit, so it's used on its own whenever it's allowed.
@@ -343,11 +346,27 @@ class MainService: Service() {
 			val bluetoothOk = PermissionChecker.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_CONNECT) == PermissionChecker.PERMISSION_GRANTED
 			val flags = if (bluetoothOk) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
 					else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+			// i3D listens for spoken places and names. Since Android 14 an app in the background only hears the
+			// microphone if its service says so, and Android only allows that when the service starts while the
+			// app is open on the phone. So it's asked for every time, and left out when Android says no.
+			val micOk = PermissionChecker.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == PermissionChecker.PERMISSION_GRANTED
+			val withMic = if (micOk && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) flags or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else flags
 			try {
-				super.startForeground(id, notification, flags)
+				super.startForeground(id, notification, withMic)
+				if (withMic != flags) micInBackground = true
 			} catch (e: Exception) {
-				Log.e(TAG, "Failed to startForeground", e)
-				stopSelf()      // not allowed at this time, for some reason
+				// already running with the microphone: keep it, and only change the notification's words
+				if (micInBackground) {
+					try { androidx.core.app.NotificationManagerCompat.from(this).notify(id, notification) } catch (e: SecurityException) { }
+					return
+				}
+				try {
+					super.startForeground(id, notification, flags)
+					if (withMic != flags) ConnectionLog.event("Voice: Android only lets i3D hear the microphone from the car if the i3D app was opened on the phone once since it last started")
+				} catch (e: Exception) {
+					Log.e(TAG, "Failed to startForeground", e)
+					stopSelf()      // not allowed at this time, for some reason
+				}
 			}
 		} else {
 			super.startForeground(id, notification)

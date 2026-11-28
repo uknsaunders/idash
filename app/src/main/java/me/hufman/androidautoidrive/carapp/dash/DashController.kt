@@ -717,17 +717,21 @@ class DashController(val context: Context,
 				recognizer?.destroy()
 				val listener = android.speech.SpeechRecognizer.createSpeechRecognizer(context)
 				recognizer = listener
+				// how loud the loudest moment was: silence throughout means Android kept the microphone from i3D
+				var loudest = -100f
 				listener.setRecognitionListener(object: android.speech.RecognitionListener {
 					override fun onReadyForSpeech(params: Bundle?) {}
 					override fun onBeginningOfSpeech() {}
-					override fun onRmsChanged(rmsdB: Float) {}
+					override fun onRmsChanged(rmsdB: Float) { if (rmsdB > loudest) loudest = rmsdB }
 					override fun onBufferReceived(buffer: ByteArray?) {}
 					override fun onEndOfSpeech() {}
 					override fun onPartialResults(partialResults: Bundle?) {}
 					override fun onEvent(eventType: Int, params: Bundle?) {}
 					override fun onError(error: Int) {
+						me.hufman.androidautoidrive.ConnectionLog.event("Voice: error $error, loudest sound $loudest dB")
 						heard(kind, "", when (error) {
-							android.speech.SpeechRecognizer.ERROR_NO_MATCH, android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Didn't catch that"
+							android.speech.SpeechRecognizer.ERROR_NO_MATCH, android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+								if (loudest < 1f) "The phone heard nothing: open i3D on the phone once, then try again" else "Didn't catch that"
 							android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Allow the microphone in the i3D app on your phone first"
 							android.speech.SpeechRecognizer.ERROR_NETWORK, android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Voice input needs the internet"
 							else -> "Voice input didn't work (code $error)"

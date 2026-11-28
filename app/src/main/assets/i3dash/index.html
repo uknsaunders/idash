@@ -215,7 +215,7 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .nb .b.on .c{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge)}.nb .b.on .c svg{stroke:var(--accent-ink)}.nb .b.on .l{color:var(--ink)}
 .toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:10;font:600 22px var(--f-b);background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:8px 18px;white-space:nowrap}
 /* the home screen: one card for each part of the app */
-.home{position:absolute;inset:0;z-index:11;background:radial-gradient(120% 140% at 15% 0%,var(--bg2) 0%,var(--bg) 70%);display:grid;grid-template-columns:1.3fr 1.05fr 1fr 1fr 1fr;grid-template-rows:repeat(2,1fr);gap:12px;padding:12px 4px 8px}
+.home{position:absolute;inset:0;z-index:11;background:radial-gradient(120% 140% at 15% 0%,var(--bg2) 0%,var(--bg) 70%);display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;grid-template-rows:repeat(2,1fr);gap:12px;padding:12px 4px 8px}
 .home .tall{grid-row:1/3}
 .card{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--lift);padding:14px 18px;transition:background .18s,box-shadow .18s,transform .18s;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .card svg{width:44px;height:44px;stroke:var(--hi);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -411,7 +411,7 @@ window.i3feed=function(d){
 };
 
 /* ---------- pages, turned with the iDrive knob ---------- */
-const PAGES=['Car','Music','Call','Chargers','Journey','Alerts','Map','Info'];let page=0,home=true,homeSel=1;
+const PAGES=['Car','Music','Call','Chargers','Journey','Alerts','Map','Info'];let page=0,home=true,homeSel=1;   // the knob starts on Places
 window.i3knob=function(dir){
   if(menu){menu.sel=Math.max(0,Math.min(menu.items.length-1,menu.sel+(dir>0?1:-1)));drawMenu();menuAlive();return}
   if(home){homeSel=Math.max(0,Math.min(CARDS.length-1,homeSel+(dir>0?1:-1)));drawHome();return}
@@ -845,7 +845,9 @@ function navMenu(){
   const ev=D.event;
   if(ev&&ev.where)it.push({label:ev.title,note:new Date(ev.begin).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),act(){waiting('Finding '+ev.where.split(',')[0]);N.lookup(ev.where)}});
   const ch=nearestCharger();
-  if(ch)it.push({label:'Nearest charger',note:fmtD(ch.d*1.25),act(){goTo({lat:ch.c.lat,lon:ch.c.lon,name:ch.c.name||'Charger'})}});
+  yourChargers().forEach(n=>it.push({label:'★ '+n.c.name,note:chgNote(n)||'your charger',act(){goTo({lat:n.c.lat,lon:n.c.lon,name:n.c.name})}}));
+  if(ch)it.push({label:'Nearest charger',note:fmtD(ch.d*1.25)+' · '+ch.c.name,act(){goTo({lat:ch.c.lat,lon:ch.c.lon,name:ch.c.name||'Charger'})}});
+  it.push({label:'All chargers nearby',note:chargers.length?chargers.length+' found':pos?'looking…':'waiting for position',act(){if(chargers.length||favChargers().length)chargersMenu();else toast(pos?'Still looking for chargers…':'Waiting for the car\'s position')}});
   it.push({label:'Public toilets',note:'nearby',act:toiletsMenu});
   const saved=new Set(d.places.map(p=>String(p.name).toLowerCase()));
   d.recents.filter(p=>!saved.has(String(p.name).toLowerCase())).forEach(p=>it.push({label:p.name,note:'recent',act(){goTo(p)}}));
@@ -1215,11 +1217,12 @@ const ICON={
   Display:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8M12 17v3"/>',
   Battery:'<rect x="2.5" y="8" width="17" height="8" rx="1.5"/><path d="M19.5 10.5h2v3h-2z" fill="currentColor"/><path d="M6 10.5v3M9 10.5v3" stroke-width="1.6"/>'
 };
-// your car and Navigate are the two tall cards on the left; the knob goes along the top row, then the bottom
-const CARDS=['Car','Navigate','Call','Alerts','Music','Journey','Chargers','Settings'];
+// your car is the tall card on the left, then six: Places (navigation and chargers together) and the rest
+const CARDS=['Car','Places','Call','Alerts','Music','Journey','Settings'];
 function cardLine(k){
   const m=D.media,c=D.call,n=(D.notes||[]).length;
-  if(k==='Navigate')return route?'Route running · '+($('#eArr').textContent!=='--'?'arrive '+$('#eArr').textContent:'press to change'):'Places, chargers, addresses';
+  if(k==='Places'){const d=menuData(),y=yourChargers()[0],ch=nearestCharger();if(!route)return [(d.places[0]||{}).name,y&&pos?'★ '+y.c.name:ch?'chargers '+fmtD(ch.d*1.25):'chargers','toilets'].filter(Boolean).join(' · ')}
+  if(k==='Navigate'||k==='Places')return route?'Route running · '+($('#eArr').textContent!=='--'?'arrive '+$('#eArr').textContent:'press to change'):'Places, chargers, addresses';
   if(k==='Call')return c?(c.ongoing?'On call · ':'Ringing · ')+(c.name||'Unknown'):D.missed?D.missed+' missed call'+(D.missed>1?'s':''):'Favourites, recent, contacts';
   if(k==='Music')return m&&m.title?m.title:'Choose something to play';
   if(k==='Map')return 'The map on the whole screen';
@@ -1246,14 +1249,15 @@ function drawHome(){
       return `<div class="card tall carc${on}"><div><div class="cl">Battery</div><div class="cs num">${soc!=null?f(soc):'--'}<small>%</small></div></div><img src="${esc($('#car').src)}" alt="">
         <div><div class="cbar"><b style="width:${soc!=null?Math.max(2,Math.min(100,soc)):0}%"></b></div><div class="crow"><span>Range <b>${rng!=null?f(dist(rng))+' '+du():'--'}</b></span><span>Outside <b>${D.ambientC!=null?f(temp(D.ambientC))+'°':'--'}</b></span></div></div></div>`;
     }
-    if(k==='Navigate'&&route&&!$('#turn').hidden){
-      return `<div class="card tall navc${on}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><div><div class="ct">Navigate</div><div class="nt"><svg viewBox="0 0 48 48">${$('#arrow').outerHTML}</svg><div class="nd num">${esc($('#turnD').textContent)}</div></div><div class="nx">${esc($('#turnI').textContent)}</div></div></div>`;
+    if(k==='Places'&&route&&!$('#turn').hidden){
+      return `<div class="card navc${on}"><div><div class="ct">To ${esc(route.name||'destination')}</div><div class="nt"><svg viewBox="0 0 48 48">${$('#arrow').outerHTML}</svg><div class="nd num">${esc($('#turnD').textContent)}</div></div><div class="nx">${esc($('#turnI').textContent)}</div></div></div>`;
     }
-    const face=k==='Music'&&D.media&&D.media.title&&artUrl?`<img class="cart" src="${esc(artUrl)}" alt="" onerror="this.remove()">`:`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
-    return `<div class="card${k==='Navigate'?' tall navc':''}${on}">${face}${badge(k)?`<span class="cb">${badge(k)}</span>`:''}<div><div class="ct">${k}</div><div class="cx">${esc(cardLine(k))}</div></div></div>`;
+    const face=k==='Places'?`<svg viewBox="0 0 24 24">${ICON.Navigate}</svg>`:k==='Music'&&D.media&&D.media.title&&artUrl?`<img class="cart" src="${esc(artUrl)}" alt="" onerror="this.remove()">`:`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
+    return `<div class="card${on}">${face}${badge(k)?`<span class="cb">${badge(k)}</span>`:''}<div><div class="ct">${k}</div><div class="cx">${esc(cardLine(k))}</div></div></div>`;
   }).join(''));
 }
 function openCard(k){
+  if(k==='Places')k='Navigate';
   home=false;page=PAGES.indexOf(k==='Navigate'?'Map':k==='Settings'?'Info':k);showPage();
   if(D.call&&k==='Call')sectionMenu();else if(k==='Navigate')navMenu();else if(k==='Call')callMenu();else if(k==='Chargers'&&(chargers.length||favChargers().length))chargersMenu();
   else if(k==='Music'){if(D.media&&D.media.title&&D.media.playing){musicTop();N.musicOpen();nowMenu(()=>musicMenu())}else musicMenu()}
