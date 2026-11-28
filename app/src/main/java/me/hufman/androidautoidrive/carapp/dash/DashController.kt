@@ -808,7 +808,15 @@ class DashController(val context: Context,
 			array.put(JSONObject().put("app", app).put("title", title).put("text", text.take(160)).put("when", sbn.postTime)
 				.put("key", sbn.key).put("reply", replyAction(sbn) != null))
 		}
-		data["notes"] = array
+		// and the rest of the last day's messages, kept on the phone after they've gone from the notification shade
+		val shown = HashSet<String>()
+		for (i in 0 until array.length()) shown.add(array.getJSONObject(i).optString("key"))
+		val earlier = DashNoteHistory.recent(context).filter { it.optString("key") !in shown && it.optString("key").isNotBlank() }
+		val merged = (0 until array.length()).map { array.getJSONObject(it) } +
+			earlier.map { JSONObject(it.toString()).put("reply", false).put("earlier", true).put("key", "") }
+		val out = org.json.JSONArray()
+		merged.sortedByDescending { it.optLong("when") }.take(12).forEach { out.put(it) }
+		data["notes"] = out
 	}
 
 	/**
@@ -1139,7 +1147,11 @@ class DashController(val context: Context,
 		/** The car's letter wheel, the only way to type. Choosing a result comes straight back to the dashboard */
 		@JavascriptInterface
 		fun search() {
-			background { carUi?.openSearch() }
+			me.hufman.androidautoidrive.ConnectionLog.event("Car screen: opening the letter wheel")
+			background {
+				try { carUi?.openSearch() ?: me.hufman.androidautoidrive.ConnectionLog.problem("Letter wheel: the car screen isn't ready yet") }
+				catch (e: Exception) { me.hufman.androidautoidrive.ConnectionLog.problem("Letter wheel didn't open: $e".take(200)) }
+			}
 		}
 
 		@JavascriptInterface

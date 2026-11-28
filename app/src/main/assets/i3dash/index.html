@@ -173,6 +173,9 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .tile{border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:5px;min-width:0;border:2px solid transparent}
 .tile .ta{width:var(--art);height:var(--art);margin:0 auto;border-radius:10px;overflow:hidden;display:grid;place-items:center;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.35);background:linear-gradient(135deg,var(--g1,#2b5fb8),var(--g2,#123064))}
 .tile .ta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tgrid.cars{--art:200px}
+.tgrid.cars .tile .ta{height:calc(var(--art) * .6);background:linear-gradient(180deg,#f4f6f9,#dfe4ea)}
+.tgrid.cars .tile .ta img{object-fit:contain}
 .tile .ta img.fv{object-fit:contain;background:#fff;padding:8%;box-sizing:border-box}
 .tile .ta svg{width:46%;height:46%;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tile .ta .in{font:800 calc(var(--art) * .36) var(--f-d);color:#fff}
@@ -334,9 +337,16 @@ const BELTS=['black','body','frozen-grey','i-blue'],BELT_NAMES=['Black','Body co
 const YOUR_CAR=36;
 let paint=store.get('paint',YOUR_CAR);
 function carName(){if(paint===YOUR_CAR)return ['Protonic Blue','Black bonnet & roof · your car'];const b=Math.floor(paint/4)%9,e=paint%4;return [PAINT_NAMES[b],BELT_NAMES[e]+' bonnet & roof']}
-function paintCar(){
-  const b=Math.floor(paint/4)%9,e=paint%4;
-  $('#car').src=paint===YOUR_CAR?'cars/protonic-blue--black.webp':'cars/'+PAINTS[b]+'--'+BELTS[e]+'.webp';
+function carSrc(i){const b=Math.floor(i/4)%9,e=i%4;return i===YOUR_CAR?'cars/protonic-blue--black.webp':'cars/'+PAINTS[b]+'--'+BELTS[e]+'.webp'}
+function paintCar(){$('#car').src=carSrc(paint)}
+// every colour as a picture: turn the knob to look through them, press to choose
+function carPicker(back){
+  const it=[{label:'‹ Settings',icon:'Home',act:back}];
+  const order=[YOUR_CAR].concat([...Array(36).keys()]);
+  order.forEach(i=>{const b=Math.floor(i/4)%9,e=i%4;
+    it.push({label:i===YOUR_CAR?'Your car':PAINT_NAMES[b],note:i===YOUR_CAR?'Protonic Blue · Black':BELT_NAMES[e]+' bonnet & roof',art:carSrc(i),
+      act(){paint=i;store.set('paint',paint);paintCar();toast('Car picture: '+(i===YOUR_CAR?'your car':PAINT_NAMES[b]+', '+BELT_NAMES[e].toLowerCase()));back()}})});
+  openTiles('Car picture',it,order.indexOf(paint)+1,{cars:true,hint:'Turn to look through the colours · press to choose'});
 }
 paintCar();
 
@@ -446,7 +456,7 @@ function drawPanel(){
   }else if(p==='Alerts'){
     const n=D.notes||[];
     const rows=n.length?n.slice(0,5).map(x=>`<div class="al-row"><div class="al-app">${esc(x.app)} · ${new Date(x.when).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div><div class="al-t">${esc(x.title||x.text)}</div>${x.title&&x.text&&!moving()?`<div class="al-x">${esc(x.text)}</div>`:''}</div>`).join(''):
-      `<div style="color:var(--soft);font-size:20px">${D.notes===null||D.notes===undefined?'Open the i3D app on your phone and finish the setup list to see your alerts here.':'No new alerts.'}</div>`;
+      `<div style="color:var(--soft);font-size:20px">${D.notes===null||D.notes===undefined?'Open the i3D app on your phone and finish the setup list to see your alerts here.':'No messages in the last day.'}</div>`;
     el.innerHTML=`<div class="frost"><h2>Phone alerts</h2><div class="al">${rows}</div><div class="hint" style="font-size:15px">${moving()?'Message text is hidden while driving · press the knob to hear it':'Newest first · press the knob to hear or answer them'}</div></div>`;
   }else if(p==='Info'){
     const [nm,sub]=carName();
@@ -790,7 +800,7 @@ function settingsMenu(sel){
   const iDisplay=cards.length;
   cards.push({label:'Display',icon:'Display',note:THEME_NAMES[t],act(){store.set('theme',THEMES[(THEMES.indexOf(t)+1)%3]);mapTheme();settingsMenu(iDisplay)}});
   const iColour=cards.length;
-  cards.push({label:'Car picture',icon:'Car',note:paint===YOUR_CAR?'Your car: Protonic Blue · Black':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){paint=(paint+1)%37;store.set('paint',paint);paintCar();settingsMenu(iColour)}});
+  cards.push({label:'Car picture',icon:'Car',note:paint===YOUR_CAR?'Your car: Protonic Blue · Black':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){carPicker(()=>settingsMenu(iColour))}});
   cards.push({label:'Battery',icon:'Battery',note:D.soc!=null?f(D.soc)+'%':'',act:batteryMenu});
   if(menuData(true).videos.length)cards.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
   openCardMenu('Settings',cards,sel==null?1:sel);
@@ -1049,7 +1059,7 @@ function drawMusicScreen(){
     body=`<div class="erows">${items.map((it,i)=>`<div class="erow${i===menu.sel?' on':''}${it.dim?' dim':''}">${it.art?`<img src="${esc(it.art)}" alt="">`:`<div class="ea"><svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Podcast}</svg></div>`}<div><div class="tt">${esc(it.label)}</div>${it.note?`<div class="ts">${esc(it.note)}</div>`:''}</div></div>`).join('')}</div>`;
   }else{
     const cell=tileHtml;
-    body=`<div class="tgrid${menu.big?' big':''}">${items.map((it,i)=>it.mini?'':(it.group?`<div class="glabel">${esc(it.group)}</div>`:'')+cell(it,i)).join('')}</div>`;
+    body=`<div class="tgrid${menu.big?' big':''}${menu.cars?' cars':''}">${items.map((it,i)=>it.mini?'':(it.group?`<div class="glabel">${esc(it.group)}</div>`:'')+cell(it,i)).join('')}</div>`;
     const mi=items.findIndex(x=>x.mini);
     if(mi>=0)body+=miniHtml(mi);
   }

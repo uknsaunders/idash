@@ -37,6 +37,7 @@ class DashPlaceSearch(private val locationProvider: CarLocationProvider,
 	override fun searchLocationsAsync(query: String): Deferred<List<MapResult>> = scope.async {
 		latestQuery = query
 		val text = query.trim()
+		if (text.isEmpty()) me.hufman.androidautoidrive.ConnectionLog.event("Letter wheel opened: showing saved and recent places")
 		try {
 			val here = locationProvider.currentLocation
 			val near = here?.let { Pair(it.latitude, it.longitude) } ?: DashStore.homeArea(context)

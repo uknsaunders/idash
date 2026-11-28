@@ -48,8 +48,44 @@ object DashOverpass {
 				problems.add("$host: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())
 			}
 		}
+		// toilets can also come from Nominatim, OpenStreetMap's place search, which is a separate service
+		if (what == "toilets") {
+			try {
+				val answer = nominatimToilets(query)
+				ConnectionLog.event("OpenStreetMap: ${answer.getJSONArray("elements").length()} toilets from Nominatim (the lookup servers didn't answer: ${problems.joinToString("; ")})".take(300))
+				return Pair(answer.toString(), null)
+			} catch (e: Exception) {
+				problems.add("Nominatim: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())
+			}
+		}
 		val message = problems.joinToString("; ")
 		ConnectionLog.problem("OpenStreetMap lookup for $what failed: $message".take(300))
 		return Pair(null, message)
+	}
+
+	/** Public toilets within about 8 km, from Nominatim, shaped like an Overpass answer */
+	private fun nominatimToilets(query: String): JSONObject {
+		val at = Regex("around:\\d+,(-?[\\d.]+),(-?[\\d.]+)").find(query) ?: throw Exception("no position in the question")
+		val lat = at.groupValues[1].toDouble()
+		val lon = at.groupValues[2].toDouble()
+		val box = "${lon - 0.11},${lat + 0.072},${lon + 0.11},${lat - 0.072}"
+		val url = URL("https://nominatim.openstreetmap.org/search?format=jsonv2&q=toilets&viewbox=$box&bounded=1&limit=40&extratags=1")
+		val connection = url.openConnection() as HttpURLConnection
+		connection.connectTimeout = 8000
+		connection.readTimeout = 15000
+		connection.setRequestProperty("User-Agent", AGENT)
+		val code = connection.responseCode
+		if (code !in 200..299) { connection.disconnect(); throw Exception("HTTP $code") }
+		val list = org.json.JSONArray(connection.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
+		connection.disconnect()
+		val elements = org.json.JSONArray()
+		for (i in 0 until list.length()) {
+			val p = list.getJSONObject(i)
+			if (p.optString("type") != "toilets") continue
+			val tags = p.optJSONObject("extratags") ?: JSONObject()
+			p.optString("name").takeIf { it.isNotBlank() }?.let { tags.put("name", it) }
+			elements.put(JSONObject().put("lat", p.optString("lat").toDouble()).put("lon", p.optString("lon").toDouble()).put("tags", tags))
+		}
+		return JSONObject().put("elements", elements)
 	}
 }

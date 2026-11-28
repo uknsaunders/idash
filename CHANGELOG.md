@@ -3,6 +3,13 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 28 November 2026, fixes from a drive
+
+- **Car picture:** Settings › Car picture now shows every colour as a picture, starting with your own car. Turn the knob to look through them and press to choose.
+- **Alerts keep the last day's messages:** before, the Alerts page only showed notifications still in the phone's notification shade, so anything read or swiped away on the phone vanished. The phone now keeps every message from the last 24 hours, including ones that arrived before the car was connected. Earlier ones can be read aloud; reply and clear stay for the ones still on the phone.
+- **Public toilets:** if the OpenStreetMap lookup servers don't answer, toilets now come from Nominatim (OpenStreetMap's place search) instead.
+- **Letter wheel:** opening it, and each search, now go in the connection log, to find out why typing a place doesn't work in the car.
+
 ## 27 November 2026, your own car and your own chargers
 
 - **Your car:** the Car and Info screens show an i3 in your car's colours, Protonic Blue with a black bonnet and roof, drawn the same way as BMW's other colours. Settings › Car picture still cycles through BMW's colours, with yours as the last choice.

@@ -172,6 +172,15 @@ class NotificationListenerServiceImpl: NotificationListenerService() {
 	}
 
 	override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
+		// i3D keeps the last day's messages for the car's Alerts page, whether or not the car is connected
+		if (sbn != null) try {
+			val label = try {
+				packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
+			} catch (e: Exception) { sbn.packageName }
+			me.hufman.androidautoidrive.carapp.dash.DashNoteHistory.record(applicationContext, sbn, label)
+		} catch (e: Exception) {
+			Log.w(TAG, "Couldn't keep a message for the car", e)
+		}
 		if (!iDriveConnectionReceiver.isConnected) return
 		val ranking = if (sbn != null && rankingMap != null) {
 			rankingMap.getRanking(sbn.key, this.ranking)
