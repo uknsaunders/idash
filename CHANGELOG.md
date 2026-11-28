@@ -3,6 +3,11 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 28 November 2026, giving MyBMW's link time to settle
+
+- **What the 22:34 log showed:** with i3D's check no longer signing in, reading the car's details still stalled when MyBMW announced the car, and MyBMW then dropped the link itself. So the clash is with MyBMW's own start-up: every start that worked had i3D's check sign in and close before MyBMW announced anything; every one that failed had i3D signing in within a couple of seconds of MyBMW's announcement. AAIdrive already waited 1.5 seconds for the link to settle; on this phone and car that isn't enough.
+- **Now:** when i3D's own check has just proven the link, i3D starts straight away as before. When MyBMW announces the car first, i3D waits 8 seconds before signing in, and after each start that drops within a minute it waits 15 seconds longer (up to a minute), instead of signing in again every time MyBMW re-announces. The connection log says how long it's waiting, and which port MyBMW announced.
+
 ## 28 November 2026, one sign-in at a time, again
 
 - **The connection log showed the pattern:** every failed connection had MyBMW announcing the car ("Connected to the car (BMW)") while i3D's own check was still signing in, so two sign-ins overlapped and the car stopped answering both. Every good one had i3D's check finish and close first. Now i3D waits for its check to finish before starting, and the check no longer signs in at all once MyBMW has already announced the car.

@@ -30,6 +30,8 @@ class CarProber(val securityAccess: SecurityAccess, val settings: AppSettings, v
 	private var linkedPort: Int = 0
 	/** True while this check is signing in, so MainService waits before opening its own connections */
 	@Volatile var signingIn = false
+	/** When this check last signed in and closed again: the link was answering then */
+	@Volatile var provenAt = 0L
 
 	val ProberTask = Runnable {
 		val configuredIps = settings[AppSettings.KEYS.CONNECTION_PROBE_IPS]
@@ -229,6 +231,7 @@ class CarProber(val securityAccess: SecurityAccess, val settings: AppSettings, v
 		carConnection = null
 		linkedHost = host
 		linkedPort = port
+		provenAt = System.currentTimeMillis()
 		ConnectionLog.event("Signed in; closed the check connection to leave the link free")
 		IDriveConnectionStatus.setConnection(brand, host, port)
 	}

@@ -57,6 +57,10 @@ class MainService: Service() {
 	val iDriveConnectionReceiver = IDriveConnectionReceiver()   // start listening to car connection, if the AndroidManifest listener didn't start
 	var carProberThread: CarProber? = null
 	private var proberWaitLogged = false
+	/** Starts in a row where the link dropped soon after connecting; reset once i3D gets onto the car screen */
+	private var quickDrops = 0
+	private var settleLogged: Long? = null
+	private var connectedAt = 0L
 
 	val securityServiceThread by lazy { SecurityServiceThread(securityAccess) }
 
@@ -390,8 +394,17 @@ class MainService: Service() {
 				if (connectionTime == null) {
 					connectionTime = System.currentTimeMillis()
 				}
-				// wait until it's connected long enough
-				if (System.currentTimeMillis() - (connectionTime ?: 0) < STARTUP_DEBOUNCE) {
+				// wait until it's connected long enough. In i3's connection logs, every start that failed was one where
+				// MyBMW announced the car and i3D signed in within a couple of seconds; every one that worked had i3D's
+				// own check sign in and close first, which shows the link is answering. So: straight away when the
+				// check has just proven the link, otherwise give MyBMW's link time to settle, longer after each failure.
+				val proven = System.currentTimeMillis() - (carProberThread?.provenAt ?: 0L) < 20000
+				val settle = if (proven) STARTUP_DEBOUNCE.toLong() else minOf(60000L, 8000L + 15000L * quickDrops)
+				if (!proven && System.currentTimeMillis() - (connectionTime ?: 0) < settle && settleLogged != connectionTime) {
+					settleLogged = connectionTime
+					ConnectionLog.event("MyBMW announced the car (port ${iDriveConnectionReceiver.port}); giving the link ${settle / 1000} s to settle before signing in")
+				}
+				if (System.currentTimeMillis() - (connectionTime ?: 0) < settle) {
 					handler.removeCallbacks(combinedCallbackRunnable)
 					handler.postDelayed(combinedCallbackRunnable, 1000)
 					return
@@ -407,6 +420,7 @@ class MainService: Service() {
 					return
 				}
 				proberWaitLogged = false
+				if (loggedState != "connected") connectedAt = System.currentTimeMillis()
 				AppSettings.loadSettings(applicationContext)
 				handler.removeCallbacks(securityRetry)
 				shutdownDeferredOnce = false
@@ -449,6 +463,8 @@ class MainService: Service() {
 					handler.removeCallbacks(securityRetry)
 					handler.postDelayed(securityRetry, SECURITY_RETRY_DELAY)
 				} else if (loggedState == "connected") {
+					// dropped within a minute of connecting: next time, wait longer before signing in
+					if (System.currentTimeMillis() - connectedAt < 60000) quickDrops += 1 else quickDrops = 0
 					logState("dropped", "The car link dropped - reconnecting")
 				} else {
 					logState("waiting", "Waiting for the car link from MyBMW ${linkKind()}")
