@@ -339,6 +339,15 @@ class DashController(val context: Context,
 
 	/** The knob press opens the dashboard's own menu, so the car never leaves the dashboard */
 	override fun handlesClick(): Boolean = pageLoaded || videoOn
+	/** Set by the page while "Type a place" is highlighted, so the knob press opens the letter wheel during the press */
+	@Volatile var searchHighlighted = false
+	override fun pressOpensSearch(): Boolean {
+		if (!searchHighlighted || videoOn) return false
+		searchHighlighted = false
+		me.hufman.androidautoidrive.ConnectionLog.event("Car screen: opening the letter wheel with the knob press")
+		js("window.closeMenu && closeMenu()")
+		return true
+	}
 
 	override fun click() {
 		mapAppMode.startInteraction()
@@ -1149,6 +1158,10 @@ class DashController(val context: Context,
 		}
 
 		/** The car's letter wheel, the only way to type. Choosing a result comes straight back to the dashboard */
+		/** The page says whether "Type a place" is highlighted */
+		@JavascriptInterface
+		fun searchHighlighted(on: Boolean) { this@DashController.searchHighlighted = on }
+
 		@JavascriptInterface
 		fun search() {
 			me.hufman.androidautoidrive.ConnectionLog.event("Car screen: opening the letter wheel")

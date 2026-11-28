@@ -86,6 +86,7 @@ function simValhalla(ask){
 }
 window.I3Native={
   log(){},
+  searchHighlighted(on){sim.searchLit=on},
   route(id,ask){ask=JSON.parse(ask);sim.lastRouteAsk=ask;setTimeout(()=>window.i3route(id,sim.routeFails?null:simValhalla(ask),sim.routeFails?'Valhalla: HTTP 503':''),300)},
   speak(t){say('Spoken aloud: "'+t+'"')},
   menu(){const p=people();return JSON.stringify(Object.assign({places:[{name:'Home',lat:49.1772,lon:-2.0201},{name:'Work',lat:49.1840,lon:-2.1070}],recents:[{name:'Waitrose St Helier',lat:49.1890,lon:-2.1120},{name:'Gorey Castle',lat:49.1995,lon:-2.0195}],

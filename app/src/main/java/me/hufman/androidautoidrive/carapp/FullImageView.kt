@@ -16,6 +16,8 @@ interface FullImageInteraction {
 	fun getClickState(): RHMIState
 	/** True when the app deals with the knob press itself, so the car stays on the full screen view */
 	fun handlesClick(): Boolean = false
+	/** A screen of the car's own to open with this press instead, such as the letter wheel; null to stay */
+	fun pressOpens(): RHMIState? = null
 }
 
 /**
@@ -91,6 +93,17 @@ class FullImageView(val state: RHMIState, val title: String, val config: FullIma
 		}
 		inputList.getAction()?.asRAAction()?.rhmiActionCallback = object: RHMIActionButtonCallback {
 			override fun onAction(invokedBy: Int?) {
+				// the car only changes screen during the press itself, so the letter wheel is opened right here
+				val opens = if (invokedBy != 2) interaction.pressOpens() else null
+				if (opens != null) {
+					try {
+						inputList.getAction()?.asHMIAction()?.getTargetModel()?.asRaIntModel()?.value = opens.id
+					} catch (e: Exception) {}
+					try {
+						focusEvent.triggerEvent(mapOf(0 to opens.id))
+					} catch (e: Exception) { Log.w(TAG, "Couldn't open ${opens.id}", e) }
+					return
+				}
 				if (invokedBy != 2 && interaction.handlesClick()) {
 					// the app shows its own menu on top of the picture, so don't leave this screen
 					interaction.click()

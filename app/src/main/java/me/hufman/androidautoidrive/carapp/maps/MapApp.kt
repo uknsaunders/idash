@@ -90,6 +90,7 @@ class MapApp(iDriveConnectionStatus: IDriveConnectionStatus, securityAccess: Sec
 				return menuView.state
 			}
 			override fun handlesClick(): Boolean = interaction.handlesClick()
+			override fun pressOpens(): RHMIState? = if (interaction.pressOpensSearch()) stateInput else null
 		}, frameUpdater)
 
 		stateInput = carApp.states.values.filterIsInstance<RHMIState.PlainState>().first { state ->

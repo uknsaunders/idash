@@ -3,6 +3,11 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 28 November 2026, the letter wheel opens, and lookups that answer
+
+- **Type a place opens the letter wheel:** the connection log showed i3D asking for it but the car never showing it. The car only changes screen during the knob press itself, and i3D was asking a moment later. Now the page tells the phone whenever Type a place is highlighted, and that press opens the letter wheel straight away.
+- **Chargers, toilets and speed limits no longer wait on Overpass:** the OpenStreetMap lookup servers were timing out or failing all day. Chargers and toilets now come from Nominatim (OpenStreetMap's place search), and speed limits off a route from the Valhalla route server's map, with Overpass only as the fallback, and quicker to give up.
+
 ## 28 November 2026, six bigger cards, and the microphone
 
 - **Home is your car plus six bigger cards:** Places, Call, Alerts, Music, Journey, Settings. Places takes over from Navigate and Chargers: saved places, speak or type a place, your starred chargers, the nearest charger, all chargers nearby, and toilets, in one list.

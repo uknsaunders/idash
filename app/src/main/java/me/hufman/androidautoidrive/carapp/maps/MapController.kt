@@ -42,6 +42,8 @@ interface MapInteractionController {
 	fun stopNavigation()
 	/** The knob press: an app that returns true from handlesClick gets click() and the car stays on its screen */
 	fun handlesClick(): Boolean = false
+	/** i3D: the highlighted item on the car page opens the letter wheel, so this press goes straight to it */
+	fun pressOpensSearch(): Boolean = false
 	fun click() {}
 	/** Phone calls, for apps that can handle them */
 	fun callStatus(): Int = 0       // 0 none, 1 ringing, 2 in a call

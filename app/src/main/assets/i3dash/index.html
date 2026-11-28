@@ -760,7 +760,12 @@ function openCardMenu(title,items,sel){$('#toast').hidden=true;menu={title,items
 function closeMenu(){menu=null;clearTimeout(menuTimer);drawMenu()}
 // the now-playing screen stays up; the music tiles get longer than a list, since there is more to look at
 function menuAlive(){clearTimeout(menuTimer);const ms=menu&&menu.kind==='now'?0:menu&&menu.kind==='tiles'?45000:MENU_IDLE_MS;if(ms)menuTimer=setTimeout(closeMenu,ms)}
+// the car only changes screen during the knob press itself, so the phone is told ahead of time when the
+// highlighted item is "Type a place", and the press then opens the car's letter wheel straight away
+let searchLit=false;
+function tellSearchLit(){const on=!!(menu&&menu.items[menu.sel]&&menu.items[menu.sel].search);if(on!==searchLit){searchLit=on;try{N.searchHighlighted&&N.searchHighlighted(on)}catch(e){}}}
 function drawMenu(){
+  tellSearchLit();
   const el=$('#menu'),body=$('#body');
   if(body.classList.contains('menuopen')!==!!menu){   // on the Map page the map gives up its left half to the menu
     body.classList.toggle('menuopen',!!menu);showPage();
@@ -851,7 +856,7 @@ function navMenu(){
   it.push({label:'Public toilets',note:'nearby',act:toiletsMenu});
   const saved=new Set(d.places.map(p=>String(p.name).toLowerCase()));
   d.recents.filter(p=>!saved.has(String(p.name).toLowerCase())).forEach(p=>it.push({label:p.name,note:'recent',act(){goTo(p)}}));
-  it.push({label:'Type a place…',note:'letter wheel',act(){closeMenu();N.search()}});
+  it.push({label:'Type a place…',note:'letter wheel',search:1,act(){closeMenu();N.search()}});
   if(!d.places.length)it.push({label:'Save Home and Work in the i3D phone app',dim:1});
   // with no route, the knob starts on your first saved place (Home), so a usual trip is one press
   const home1=route?-1:it.findIndex(x=>x.note==='saved');
