@@ -19,32 +19,33 @@
 :root{--safe-top:46px;--safe-left:40px;--safe-right:84px;--safe-bottom:6px}
 :root{
   /* night: near-black with BMW blue. --accent fills the chosen item, --hi is blue text, --car tints the car row */
-  --bg:#070b10; --bg2:#0f1721; --panel:#121a24; --panel2:#1a2532; --line:#2a3a4d; --ink:#eef3f8; --muted:#8a9bb0; --soft:var(--soft);
-  --accent:#1c69d4; --accent2:#3d8df0; --accent-ink:#ffffff; --hi:#62adff; --car:#f5a03a; --edge:#a9cfff;
+  --bg:#060a12; --bg2:#122036; --panel:#111c2c; --panel2:#17253a; --line:#24364f; --ink:#eaf2ff; --muted:#8ea3bd; --soft:#b4c4d8;
+  --accent:#0f4fa8; --accent2:#2a7de1; --accent-ink:#ffffff; --hi:#5fb4ff; --car:#5fb4ff; --edge:#7cc0ff;
   --good:#2fd49a; --warn:#f2a73b; --bad:#ff6b6b;
   --veil1:rgba(24,33,44,.55); --veil2:rgba(10,14,19,.8); --glass:rgba(17,24,33,.62); --glassline:rgba(255,255,255,.08);
   --tint:rgba(255,255,255,.06); --tagbg:rgba(10,14,19,.75); --glow:#243245; --callbg:rgba(10,14,19,.74); --track:rgba(255,255,255,.12);
-  --lift:0 0 0 rgba(0,0,0,0);
+  --lift:0 0 0 rgba(0,0,0,0); --chosen:0 6px 22px rgba(28,105,212,.5),inset 0 0 0 1px rgba(255,255,255,.14);
   --f-d:"Inter",system-ui,sans-serif; --f-b:"Inter",system-ui,sans-serif;
 }
 /* day: light silver and white with dark text, so it reads in sunshine */
 body.daymap{
-  --bg:#dfe5ec; --bg2:#f4f6f9; --panel:#ffffff; --panel2:#fbfcfd; --line:#bcc7d3; --ink:#101a25; --muted:#536378; --soft:#2f3f55;
-  --accent:#1c69d4; --accent2:#3585ee; --accent-ink:#ffffff; --hi:#1257b8; --car:#c26400; --edge:#0f4fa8;
+  --bg:#e6ebf1; --bg2:#f8f9fb; --panel:#ffffff; --panel2:#ffffff; --line:#d5dde7; --ink:#0d1b2a; --muted:#5d6b7a; --soft:#2f3f55;
+  --accent:#0f4fa8; --accent2:#2a7de1; --accent-ink:#ffffff; --hi:#1c69d4; --car:#1c69d4; --edge:#4fa8ff;
   --good:#0b8a5c; --warn:#a85f00; --bad:#d32f2f;
   --veil1:rgba(255,255,255,.9); --veil2:rgba(236,240,245,.97); --glass:rgba(255,255,255,.86); --glassline:rgba(0,0,0,.14);
   --tint:rgba(16,50,100,.08); --tagbg:rgba(255,255,255,.88); --glow:#ffffff; --callbg:rgba(244,247,250,.92); --track:rgba(0,0,0,.14);
-  --lift:0 2px 6px rgba(20,40,70,.16);
+  --lift:0 2px 10px rgba(10,30,60,.08); --chosen:0 6px 20px rgba(28,105,212,.38),inset 0 0 0 1px rgba(255,255,255,.18);
 }
 [hidden]{display:none!important}
 html{background:#070b10}
 html,body{margin:0;height:100%;color:var(--ink);font-family:var(--f-b);overflow:hidden}
-body{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+body{background:radial-gradient(120% 140% at 15% 0%,var(--bg2) 0%,var(--bg) 70%)}
 *{box-sizing:border-box}
 .num{font-family:var(--f-d);font-variant-numeric:tabular-nums}
 .lbl{font:600 16px var(--f-b);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 #app{display:grid;grid-template-rows:60px 1fr;height:100vh;width:100vw;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)}
-header{display:flex;align-items:flex-end;gap:14px;padding:0 6px 5px;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:flex-end;gap:14px;padding:0 6px 6px;border-bottom:none;background:linear-gradient(90deg,var(--accent2) 0 130px,var(--line) 130px) bottom/100% 2px no-repeat}
+.wm{font:700 22px var(--f-d);color:var(--hi);letter-spacing:.01em;margin-right:4px}.wm b{color:var(--ink);font-weight:500}
 .brand{display:flex;align-items:center;gap:8px;font:700 18px var(--f-d)}
 .brand i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .tabs{display:flex;align-items:baseline;gap:16px;padding-bottom:4px;min-width:0}
@@ -131,14 +132,16 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .al-app{font:600 14px var(--f-b);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .al-t{font:600 20px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al-x{font:500 16px var(--f-b);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.menu{position:absolute;top:0;left:0;bottom:0;width:50%;z-index:9;background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:2px solid var(--accent);padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.menu{position:absolute;top:0;left:0;bottom:0;width:50%;z-index:9;background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:2px solid var(--accent2);box-shadow:8px 0 24px rgba(0,0,0,.18);animation:slidein .18s ease-out;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
 .mt{display:flex;justify-content:space-between;align-items:baseline;font:700 23px var(--f-d);padding:0 8px 5px;border-bottom:1px solid var(--line);margin-bottom:2px}
 .mt small{font:500 16px var(--f-b);color:var(--muted)}
-.mi{height:46px;flex:none;border-radius:7px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 25px var(--f-b);background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+.mi{height:46px;flex:none;border-radius:10px;padding:0 14px;transition:background .15s,box-shadow .15s;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 25px var(--f-b);background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line)}
 .mi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mi small{font:500 17px var(--f-b);color:var(--muted);white-space:nowrap;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 .mi b{font:700 26px var(--f-d);color:var(--muted);flex:none}
-.mi.on{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink)}.mi.on small,.mi.on b{color:var(--accent-ink)}
+.mi.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink);box-shadow:var(--chosen);animation:pop .16s ease-out}
+@keyframes slidein{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.97)}to{transform:none}}.mi.on small,.mi.on b{color:var(--accent-ink)}
 .mi.dim{color:var(--muted);font-size:20px}
 .cardbox{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .cardbox.tight .card{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:6px 14px;min-height:0}
@@ -212,15 +215,28 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .nb .b.on .c{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge)}.nb .b.on .c svg{stroke:var(--accent-ink)}.nb .b.on .l{color:var(--ink)}
 .toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:10;font:600 22px var(--f-b);background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:8px 18px;white-space:nowrap}
 /* the home screen: one card for each part of the app */
-.home{position:absolute;inset:0;z-index:11;background:linear-gradient(180deg,var(--bg2),var(--bg));display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:10px;padding:10px 4px 6px}
-.card{position:relative;border-radius:9px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--lift);padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-.card svg{width:54px;height:54px;stroke:var(--hi);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.card .ct{font:700 31px var(--f-d);line-height:1.1}
+.home{position:absolute;inset:0;z-index:11;background:radial-gradient(120% 140% at 15% 0%,var(--bg2) 0%,var(--bg) 70%);display:grid;grid-template-columns:1.3fr 1.05fr 1fr 1fr 1fr;grid-template-rows:repeat(2,1fr);gap:12px;padding:12px 4px 8px}
+.home .tall{grid-row:1/3}
+.card{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--lift);padding:14px 18px;transition:background .18s,box-shadow .18s,transform .18s;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.card svg{width:44px;height:44px;stroke:var(--hi);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card .ct{font:600 29px var(--f-d);line-height:1.1}
 .card .cx{font:500 19px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .card.car svg{stroke:var(--car)}
-.card.on{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink)}
+.card.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink);box-shadow:var(--chosen);transform:translateY(-2px)}
+/* your car, as the first home card */
+.card.carc{padding:14px 16px}
+.carc .cl{font:600 13px var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.carc .cs{font:500 64px var(--f-d);line-height:1;letter-spacing:-.02em}.carc .cs small{font-size:26px;color:var(--muted);margin-left:2px}
+.carc img{position:absolute;left:3%;width:94%;top:31%}
+.carc .cbar{height:7px;border-radius:4px;background:var(--track);overflow:hidden}.carc .cbar b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1c69d4,#5fb4ff)}
+.carc .crow{display:flex;justify-content:space-between;font:500 17px var(--f-b);color:var(--muted);margin-top:8px}.carc .crow b{color:var(--ink);font-weight:600}
+.card.on.carc .cl,.card.on.carc .cs small,.card.on.carc .crow,.card.on.carc .crow b{color:var(--accent-ink)}
+/* Navigate: the next turn while a route is running */
+.navc .nt{display:flex;align-items:center;gap:10px;margin-top:6px}.navc .nt svg{width:50px;height:50px;stroke-width:2.4}
+.navc .nd{font:700 34px var(--f-d);line-height:1}.navc .nx{font:500 18px var(--f-b);line-height:1.25;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .cart{width:58px;height:58px;border-radius:9px;object-fit:cover;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .card.on svg{stroke:var(--accent-ink)}.card.on .cx{color:var(--accent-ink)}
-.card .cb{position:absolute;top:14px;right:16px;font:700 20px var(--f-d);background:var(--bad);color:#fff;border-radius:14px;padding:1px 11px}
+.card .cb{position:absolute;top:14px;right:16px;font:700 18px var(--f-d);background:var(--accent2);color:#fff;border-radius:14px;padding:1px 11px}
 .hometitle{font:600 21px var(--f-b);color:var(--muted);padding-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hometitle b{color:var(--ink);font-weight:700}
 /* a new message drops in over the top of the screen for a few seconds */
@@ -360,6 +376,9 @@ const sm=(v,u)=>v==='--'?'--':v+'<small>'+u+'</small>';
 
 /* journey: starts when the car first reports data, resets after 30 minutes without data */
 let J=store.get('journey',null),trips=store.get('trips',[]);
+// today's driving so far, for the Journey card on the home screen
+function todayTotals(){const m=new Date().setHours(0,0,0,0);let km=0,kwh=0;for(const t of trips)if(t.start>=m){km+=t.km;kwh+=t.kwh}if(J&&J.start>=m){km+=J.km;kwh+=J.kwh}
+  return {km,kwh,cost:kwh*(D.tariffP!=null?D.tariffP:28)/100*1.1}}
 function journeyTick(){
   const now=Date.now();
   if(!J||now-J.last>30*60000){
@@ -392,7 +411,7 @@ window.i3feed=function(d){
 };
 
 /* ---------- pages, turned with the iDrive knob ---------- */
-const PAGES=['Car','Music','Call','Chargers','Journey','Alerts','Map','Info'];let page=0,home=true,homeSel=0;
+const PAGES=['Car','Music','Call','Chargers','Journey','Alerts','Map','Info'];let page=0,home=true,homeSel=1;
 window.i3knob=function(dir){
   if(menu){menu.sel=Math.max(0,Math.min(menu.items.length-1,menu.sel+(dir>0?1:-1)));drawMenu();menuAlive();return}
   if(home){homeSel=Math.max(0,Math.min(CARDS.length-1,homeSel+(dir>0?1:-1)));drawHome();return}
@@ -832,7 +851,9 @@ function navMenu(){
   d.recents.filter(p=>!saved.has(String(p.name).toLowerCase())).forEach(p=>it.push({label:p.name,note:'recent',act(){goTo(p)}}));
   it.push({label:'Type a place…',note:'letter wheel',act(){closeMenu();N.search()}});
   if(!d.places.length)it.push({label:'Save Home and Work in the i3D phone app',dim:1});
-  openMenu('Navigate',it,first);
+  // with no route, the knob starts on your first saved place (Home), so a usual trip is one press
+  const home1=route?-1:it.findIndex(x=>x.note==='saved');
+  openMenu('Navigate',it,home1>0?home1:first);
 }
 // calls a person. Someone with more than one number gets a list to pick from first
 function ring(c,number){
@@ -1194,7 +1215,8 @@ const ICON={
   Display:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8M12 17v3"/>',
   Battery:'<rect x="2.5" y="8" width="17" height="8" rx="1.5"/><path d="M19.5 10.5h2v3h-2z" fill="currentColor"/><path d="M6 10.5v3M9 10.5v3" stroke-width="1.6"/>'
 };
-const CARDS=['Navigate','Call','Alerts','Music','Car','Journey','Chargers','Settings'];
+// your car and Navigate are the two tall cards on the left; the knob goes along the top row, then the bottom
+const CARDS=['Car','Navigate','Call','Alerts','Music','Journey','Chargers','Settings'];
 function cardLine(k){
   const m=D.media,c=D.call,n=(D.notes||[]).length;
   if(k==='Navigate')return route?'Route running · '+($('#eArr').textContent!=='--'?'arrive '+$('#eArr').textContent:'press to change'):'Places, chargers, addresses';
@@ -1202,10 +1224,11 @@ function cardLine(k){
   if(k==='Music')return m&&m.title?m.title:'Choose something to play';
   if(k==='Map')return 'The map on the whole screen';
   if(k==='Car')return (D.soc!=null?f(D.soc)+'% · ':'')+(D.rangeKm!=null?f(D.rangeKm)+(miles?' mi':' km'):'Range and trip');
-  if(k==='Settings')return 'Display, colour, battery';
-  if(k==='Chargers'){const n=nearestCharger();return n?fmtD(n.d*1.25)+' · '+n.c.name:'Charging points nearby'}
-  if(k==='Journey')return 'Trips and what they cost';
-  return n?n+' new':'Nothing new';
+  if(k==='Settings')return 'Display · car picture · battery';
+  if(k==='Chargers'){const y=yourChargers()[0];if(y&&pos)return '★ '+y.c.name+' · '+fmtD(y.d*1.25);const n=nearestCharger();return n?fmtD(n.d*1.25)+' · '+n.c.name:'Charging points nearby'}
+  if(k==='Journey'){const t=todayTotals();return t.km>0.2?'Today '+f(dist(t.km),0)+' '+du()+' · £'+t.cost.toFixed(2):'Trips and what they cost'}
+  const last=(D.notes||[])[0];
+  return last?(last.title||last.app)+' · '+new Date(last.when).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'No messages today';
 }
 function drawHome(){
   const el=$('#home');
@@ -1215,12 +1238,26 @@ function drawHome(){
   if(!home)return;
   const n=(D.notes||[]).length,badge=k=>k==='Alerts'?n:k==='Call'?(D.missed||0):0;
   // while a route is running, the next turn stays in view above the cards
-  H('#hometitle',route&&!$('#turn').hidden?`<b>${esc($('#turnD').textContent)}</b> · ${esc($('#turnI').textContent)} · arrive <b>${esc($('#eArr').textContent)}</b>`:'Turn the knob to choose · press to open');
-  H('#home',CARDS.map((k,i)=>`<div class="card${i===homeSel?' on':''}${i>3?' car':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${badge(k)?`<span class="cb">${badge(k)}</span>`:''}<div><div class="ct">${k}</div><div class="cx">${esc(cardLine(k))}</div></div></div>`).join(''));
+  H('#hometitle','<span class="wm">i3<b>D</b></span> '+(route&&!$('#turn').hidden?`arrive <b>${esc($('#eArr').textContent)}</b> · ${esc($('#eRem').textContent)} to go`:'Turn the knob to choose · press to open'));
+  H('#home',CARDS.map((k,i)=>{
+    const on=i===homeSel?' on':'';
+    if(k==='Car'){
+      const soc=D.soc,rng=D.rangeKm;
+      return `<div class="card tall carc${on}"><div><div class="cl">Battery</div><div class="cs num">${soc!=null?f(soc):'--'}<small>%</small></div></div><img src="${esc($('#car').src)}" alt="">
+        <div><div class="cbar"><b style="width:${soc!=null?Math.max(2,Math.min(100,soc)):0}%"></b></div><div class="crow"><span>Range <b>${rng!=null?f(dist(rng))+' '+du():'--'}</b></span><span>Outside <b>${D.ambientC!=null?f(temp(D.ambientC))+'°':'--'}</b></span></div></div></div>`;
+    }
+    if(k==='Navigate'&&route&&!$('#turn').hidden){
+      return `<div class="card tall navc${on}"><svg viewBox="0 0 24 24">${ICON[k]}</svg><div><div class="ct">Navigate</div><div class="nt"><svg viewBox="0 0 48 48">${$('#arrow').outerHTML}</svg><div class="nd num">${esc($('#turnD').textContent)}</div></div><div class="nx">${esc($('#turnI').textContent)}</div></div></div>`;
+    }
+    const face=k==='Music'&&D.media&&D.media.title&&artUrl?`<img class="cart" src="${esc(artUrl)}" alt="" onerror="this.remove()">`:`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
+    return `<div class="card${k==='Navigate'?' tall navc':''}${on}">${face}${badge(k)?`<span class="cb">${badge(k)}</span>`:''}<div><div class="ct">${k}</div><div class="cx">${esc(cardLine(k))}</div></div></div>`;
+  }).join(''));
 }
 function openCard(k){
   home=false;page=PAGES.indexOf(k==='Navigate'?'Map':k==='Settings'?'Info':k);showPage();
-  if(D.call&&k==='Call')sectionMenu();else if(k==='Navigate')navMenu();else if(k==='Call')callMenu();else if(k==='Chargers'&&(chargers.length||favChargers().length))chargersMenu();else if(k==='Music')musicMenu();else if(k==='Settings')settingsMenu();
+  if(D.call&&k==='Call')sectionMenu();else if(k==='Navigate')navMenu();else if(k==='Call')callMenu();else if(k==='Chargers'&&(chargers.length||favChargers().length))chargersMenu();
+  else if(k==='Music'){if(D.media&&D.media.title&&D.media.playing){musicTop();N.musicOpen();nowMenu(()=>musicMenu())}else musicMenu()}
+  else if(k==='Settings')settingsMenu();
 }
 window.i3hidden=function(){closeMenu()};
 setWxIcon();

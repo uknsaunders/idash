@@ -3,6 +3,12 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 28 November 2026, a BMW i look
+
+- **New look:** BMW i Blue throughout, on white cards over light grey by day and deep navy at night, with a thin blue lead line under the header like the car's own screen. The chosen card or row glows blue and lifts slightly, and menus slide in.
+- **New home screen:** your car on a tall card (battery in large figures, charge bar, range and outside temperature) and a tall Navigate card that shows the next turn and distance while a route is running. Each other card previews something useful: missed calls, the last message and when, the artwork of what's playing, today's miles and cost, and your saved charger.
+- **Fewer presses:** Music opens straight onto what's playing (Back goes to the music tiles); Navigate starts on Home when no route is running, so a usual trip is two presses from the home screen; the knob starts on Navigate.
+
 ## 28 November 2026, fixes from a drive
 
 - **Car picture:** Settings › Car picture now shows every colour as a picture, starting with your own car. Turn the knob to look through them and press to choose.
