@@ -56,6 +56,7 @@ class MainService: Service() {
 	val securityAccess by lazy { SecurityAccess.getInstance(applicationContext) }
 	val iDriveConnectionReceiver = IDriveConnectionReceiver()   // start listening to car connection, if the AndroidManifest listener didn't start
 	var carProberThread: CarProber? = null
+	private var proberWaitLogged = false
 
 	val securityServiceThread by lazy { SecurityServiceThread(securityAccess) }
 
@@ -396,6 +397,16 @@ class MainService: Service() {
 					return
 				}
 
+				// i3D's own check is part-way through signing in: wait for it to finish and close its connection,
+				// or the two sign-ins overlap and the car stops answering both
+				if (carProberThread?.signingIn == true) {
+					if (!proberWaitLogged) ConnectionLog.event("Waiting for i3D's check connection to close before starting")
+					proberWaitLogged = true
+					handler.removeCallbacks(combinedCallbackRunnable)
+					handler.postDelayed(combinedCallbackRunnable, 500)
+					return
+				}
+				proberWaitLogged = false
 				AppSettings.loadSettings(applicationContext)
 				handler.removeCallbacks(securityRetry)
 				shutdownDeferredOnce = false

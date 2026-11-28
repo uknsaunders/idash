@@ -28,6 +28,8 @@ class CarProber(val securityAccess: SecurityAccess, val settings: AppSettings, v
 	// when a second connection opens beside it), so the link is watched by whether its port is still open
 	private var linkedHost: String? = null
 	private var linkedPort: Int = 0
+	/** True while this check is signing in, so MainService waits before opening its own connections */
+	@Volatile var signingIn = false
 
 	val ProberTask = Runnable {
 		val configuredIps = settings[AppSettings.KEYS.CONNECTION_PROBE_IPS]
@@ -136,7 +138,19 @@ class CarProber(val securityAccess: SecurityAccess, val settings: AppSettings, v
 			schedule(2000)
 			return
 		}
+		// MyBMW has already announced the car itself: a second sign-in now, beside the car apps', locks the link up
+		if (IDriveConnectionStatus.isConnected) {
+			linkedHost = host
+			linkedPort = port
+			ConnectionLog.event("Found the car link on port $port; MyBMW has announced the car already, so no second sign-in")
+			return
+		}
 		ConnectionLog.event("Found the car link on port $port, logging in")
+		signingIn = true
+		try { signIn(host, port) } finally { signingIn = false }
+	}
+
+	private fun signIn(host: String, port: Int) {
 		// try logging in as if it were a bmw or a mini
 		var success = false
 		var errorMessage: String? = null

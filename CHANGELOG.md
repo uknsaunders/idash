@@ -3,6 +3,10 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 28 November 2026, one sign-in at a time, again
+
+- **The connection log showed the pattern:** every failed connection had MyBMW announcing the car ("Connected to the car (BMW)") while i3D's own check was still signing in, so two sign-ins overlapped and the car stopped answering both. Every good one had i3D's check finish and close first. Now i3D waits for its check to finish before starting, and the check no longer signs in at all once MyBMW has already announced the car.
+
 ## 28 November 2026, the letter wheel opens, and lookups that answer
 
 - **Type a place opens the letter wheel:** the connection log showed i3D asking for it but the car never showing it. The car only changes screen during the knob press itself, and i3D was asking a moment later. Now the page tells the phone whenever Type a place is highlighted, and that press opens the letter wheel straight away.
