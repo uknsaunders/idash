@@ -3,6 +3,14 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 29 November 2026, buttons, Messages, Music, Journey and Settings
+
+- **Navigate is big buttons:** three across and two down, each with its own coloured icon (Home, Work, saved places, Speak, Type, chargers in green, toilets, recent places), turning the knob scrolls for more. It still starts on Home.
+- **Messages:** the phone's notification reader shut itself down 30 seconds after the car disconnected, and nothing in i3D started it again, so Alerts stayed empty and no messages were kept between drives. It now keeps running, and i3D starts it whenever it connects to the car.
+- **Music is a fixed screen of eight buttons at most:** Home, Speak, Radio, Podcasts, the two last things you played, Now playing and Phone apps, all on screen with no scrolling. Radio opens straight onto stations (yours, lately played, then stations near you), Podcasts straight onto shows (carry on, yours, then the UK top shows). Speak searches radio stations and podcasts together. Video, when there is any, is on the Music screen if there's room, otherwise under Phone apps.
+- **Journey:** no more repeated title. Three views along the top, changed by turning the knob: Last 30 days (cost, distance, pence per mile, efficiency, energy, journeys), Efficiency (a labelled chart of the last 14 days with day letters, values and the average line) and Recent trips. Each fits on the screen.
+- **Settings:** Battery and Video are gone. A new Car checks card lists the high-voltage battery, 12 V battery, battery temperature, tyres, doors, boot and parking brake, each with a plain verdict. Anything wrong is marked, shown on the Settings card on Home, and pops up once while driving (a door open, the parking brake on).
+
 ## 29 November 2026, listening to MyBMW's own link reports
 
 - **What the 11:36 log (build 74) showed:** the same failed start as before. MyBMW announced the car, the car didn't answer the first thing sent down MyBMW's link, and MyBMW took the link away about 8 seconds later, then again every 19 seconds. The starts that worked all had i3D's check sign in before MyBMW announced anything.

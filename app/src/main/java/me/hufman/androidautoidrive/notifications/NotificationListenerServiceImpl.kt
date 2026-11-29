@@ -127,8 +127,10 @@ class NotificationListenerServiceImpl: NotificationListenerService() {
 	}
 
 	fun scheduleAutoShutdown() {
+		// i3D: keep listening between drives. The car's Alerts page shows the last day's messages, which are
+		// only kept while this listener runs, and nothing in i3D started it again once it had shut itself down,
+		// so Alerts stayed empty. Listening costs next to nothing.
 		_handler.removeCallbacks(autoShutdown)
-		_handler.postDelayed(autoShutdown, AUTO_SHUTDOWN)
 	}
 
 	override fun onDestroy() {

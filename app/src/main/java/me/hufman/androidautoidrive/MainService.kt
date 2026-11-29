@@ -268,6 +268,12 @@ class MainService: Service() {
 			ConnectionLog.event("On the phone: ${it.joinToString(", ")}")
 		}
 		myBmwLink.start()
+		// i3D: make sure the notification listener is running, for the car's Alerts page and calls
+		try {
+			me.hufman.androidautoidrive.notifications.NotificationListenerServiceImpl.startService(applicationContext)
+		} catch (e: Exception) {
+			Log.w(TAG, "Couldn't start the notification listener", e)
+		}
 		startCarProber()
 		combinedCallback()
 	}

@@ -151,6 +151,10 @@ class DashController(val context: Context,
 		watch(CDS.SENSORS.BATTERY, "battery12v", true) {
 			it.tryAsJsonPrimitive("battery")?.tryAsDouble?.takeIf { v -> v < 255 }
 		}
+		// i3D: doors, boot and parking brake, for the car checks in Settings
+		watch(CDS.SENSORS.DOORS, "w:doors", true) { JSONObject(it.toString()) }
+		watch(CDS.SENSORS.TRUNK, "w:trunk", true) { JSONObject(it.toString()) }
+		watch(CDS.DRIVING.PARKINGBRAKE, "w:parkingBrake", true) { JSONObject(it.toString()) }
 		watch(CDS.DRIVING.ODOMETER, "odoKm", true) {
 			it.tryAsJsonPrimitive("odometer")?.tryAsDouble
 		}
@@ -789,15 +793,23 @@ class DashController(val context: Context,
 	}
 
 	private val appLabels = ConcurrentHashMap<String, String>()
+	@Volatile private var notesMissingLogged = false
 
 	/** The phone's recent notifications, for the Alerts page: no calls, music players or ongoing items */
 	private fun readNotes() {
 		val service = NotificationListenerServiceImpl.runningInstance
 		val all = try { service?.activeNotifications } catch (e: Exception) { null }
 		if (all == null) {
+			// i3D: the listener isn't running: ask for it, and say so once in the connection log
+			if (!notesMissingLogged) {
+				notesMissingLogged = true
+				me.hufman.androidautoidrive.ConnectionLog.problem("Alerts: the phone's notification reader isn't running; starting it")
+				try { NotificationListenerServiceImpl.startService(context) } catch (e: Exception) { }
+			}
 			data["notes"] = JSONObject.NULL
 			return
 		}
+		notesMissingLogged = false
 		val skipCategories = setOf(Notification.CATEGORY_CALL, Notification.CATEGORY_TRANSPORT, Notification.CATEGORY_PROGRESS,
 			Notification.CATEGORY_SERVICE, Notification.CATEGORY_SYSTEM, Notification.CATEGORY_STATUS)
 		val list = all.filter {

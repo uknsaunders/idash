@@ -76,6 +76,17 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .pbar{position:relative;height:8px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
 .pbar .f{position:absolute;top:0;bottom:0}
 .pbar .z{position:absolute;left:37.5%;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.45}
+.jv{gap:8px}.jtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.jt{text-align:center;font:700 19px var(--f-d);padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--panel)}
+.jt.on{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--accent-ink);border-color:var(--edge)}
+.jb{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.jg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:7px;flex:1}
+.js{border-radius:12px;background:var(--panel);border:1px solid var(--line);padding:6px 12px;display:flex;flex-direction:column;justify-content:center}
+.js .v{font:700 34px var(--f-d);line-height:1.1}.js .v small{font-size:17px;color:var(--muted);margin-left:2px}.js .k{font:500 16px var(--f-b);color:var(--muted)}
+.jk{font:500 16px var(--f-b);color:var(--muted)}
+.jc{width:100%;flex:1;min-height:0}.jc .bv{font:600 12px var(--f-b);fill:var(--soft);text-anchor:middle}.jc .bd{font:600 13px var(--f-b);fill:var(--muted);text-anchor:middle}.jc .ba{font:600 13px var(--f-b);fill:var(--muted);text-anchor:end}
+.jr{display:flex;justify-content:space-between;align-items:center;border-radius:10px;background:var(--panel);border:1px solid var(--line);padding:6px 12px}
+.jr b{display:block;font:600 19px var(--f-b)}.jr span{font:500 16px var(--f-b);color:var(--muted)}.jr .v{font:700 26px var(--f-d)}.jr .v small{font-size:15px;color:var(--muted)}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .pscale{display:flex;justify-content:space-between;font-size:16px;color:var(--muted);margin-top:2px}
 .m{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:7px;box-shadow:var(--lift);padding:4px 10px;min-width:0}
@@ -143,6 +154,16 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 @keyframes slidein{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:scale(.97)}to{transform:none}}.mi.on small,.mi.on b{color:var(--accent-ink)}
 .mi.dim{color:var(--muted);font-size:20px}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc(50% - 4px);gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px}
+.btns::-webkit-scrollbar{display:none}
+.btn{border-radius:14px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--lift);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;text-align:center;min-width:0;min-height:0}
+.btn .bi{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--c,#1c69d4)}
+.btn .bi svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .bt{font:700 23px var(--f-d);line-height:1.1;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.btn .bx{font:500 16px var(--f-b);color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink);box-shadow:var(--chosen)}
+.btn.on .bx{color:var(--accent-ink)}.btn.on .bi{box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.btn.dim{opacity:.55}
 .cardbox{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .cardbox.tight .card{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:6px 14px;min-height:0}
 .cardbox.tight .card svg{width:36px;height:36px;flex:none}
@@ -158,7 +179,8 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .tgrid{--art:118px;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--art) + 22px),1fr));gap:4px 8px;align-content:start;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .tgrid::-webkit-scrollbar,.erows::-webkit-scrollbar{display:none}
 /* the Music top level: compact chips with a picture on the left, like a streaming app's home */
-.tgrid.big{--art:112px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 10px;align-content:center}
+.tgrid.big{--art:100px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc(50% - 4px);gap:8px 10px;align-content:start}
+.tgrid.big .tile{min-height:0;overflow:hidden}
 .tgrid.big .tile{display:grid;grid-template-columns:var(--art) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:12px;row-gap:3px;align-items:center;padding:8px}
 .tgrid.big .tile .ta{grid-row:1/-1;margin:0}
 .tgrid.big .tile .tt{grid-row:2;grid-column:2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:21px}
@@ -405,7 +427,7 @@ window.i3feed=function(d){
   // a key saved (or changed) while driving: fetch chargers again now, with availability
   if(D.ocmKey!==ocmWas&&D.ocmKey){chgAt=null;chgTry=0}
   if(D.units){const [dd,tt]=String(D.units).split(',');miles=dd==='Miles';fahr=tt==='FAHRENHEIT'}
-  journeyTick();render();
+  journeyTick();render();checkWarnings();
   if(D.lat!=null)onPosition(D.lat,D.lon,D.heading);
   if(menu&&(menu.kind==='now'||menu.top))drawMenu();     // the now-playing screen and mini player follow the music
 };
@@ -415,6 +437,7 @@ const PAGES=['Car','Music','Call','Chargers','Journey','Alerts','Map','Info'];le
 window.i3knob=function(dir){
   if(menu){menu.sel=Math.max(0,Math.min(menu.items.length-1,menu.sel+(dir>0?1:-1)));drawMenu();menuAlive();return}
   if(home){homeSel=Math.max(0,Math.min(CARDS.length-1,homeSel+(dir>0?1:-1)));drawHome();return}
+  if(PAGES[page]==='Journey'&&!D.call){jView=(jView+(dir>0?1:-1)+JVIEWS.length)%JVIEWS.length;drawPanel();return}   // a turn switches the view
   if(hasOptions())sectionMenu();      // a turn brings up the same list as a press
 };
 window.i3shown=function(){if(PAGES[page]==='Info'){page=0;showPage()}};
@@ -427,6 +450,7 @@ function showPage(){
   drawPanel();drawNowPlaying();drawHome();
 }
 // the line at the top of every section: its name, and what the knob does there
+let jView=0;const JVIEWS=['Last 30 days','Efficiency','Recent trips'];
 const TITLES={Map:'Navigate',Info:'Settings',Alerts:'Phone alerts',Journey:'Journeys and costs',Chargers:'Chargers nearby'};
 function hasOptions(){const p=PAGES[page];return !!D.call||p==='Music'||p==='Map'||p==='Call'||p==='Info'||(p==='Chargers'&&(chargers.length>0||favChargers().length>0))||(p==='Alerts'&&(D.notes||[]).length>0)}
 function drawTitle(){const p=PAGES[page];H('#tabs',`<b>${TITLES[p]||p}</b><span><i>Press the knob</i> for ${hasOptions()?'options and Home':'the Home screen'}</span>`)}
@@ -441,23 +465,30 @@ function drawPanel(){
       `<div style="color:var(--soft);font-size:20px">${pos?'Looking for charging points nearby…':'Waiting for the car\'s position.'}</div>`;
     el.innerHTML=`<div class="frost"><h2>${yours.length?'Your chargers &amp; nearby':'Chargers nearby'}</h2><div class="al">${rows}</div><div class="hint">${list.length?'<b style="color:var(--hi)">Press the knob</b> for the nearest, or to save your own · ':''}${D.soc!=null?f(D.soc)+'% in the battery':''}</div></div>`;
   }else if(p==='Journey'){
+    // three views along the top, chosen by turning the knob, each filling the panel: nothing below the fold
     const all=trips.slice();if(J&&J.km>0.3)all.unshift({start:J.start,km:J.km,kwh:J.kwh,now:true});
     const now=Date.now(),day=864e5,midnight=new Date().setHours(0,0,0,0);
-    const sum=(a,b)=>{let km=0,kwh=0;for(const t of all)if(t.start>=a&&t.start<b){km+=t.km;kwh+=t.kwh}return{km,kwh}};
     const price=(D.tariffP!=null?D.tariffP:28)/100*1.1;      // pounds per kWh, plus about 10% charging losses
-    const tiles=[['Today',sum(midnight,now+1)],['7 days',sum(now-7*day,now+1)],['30 days',sum(now-30*day,now+1)]].map(([k,t])=>{
-      const cost=t.kwh*price,d=dist(t.km);
-      return `<div class="m"><div class="k">${k}</div><div class="v">${f(d,0)}<small>${du()}</small></div><div class="k">£${cost.toFixed(2)}${d>1?' · '+Math.round(cost*100/d)+'p/'+du():''}</div></div>`}).join('');
-    const eff=[];for(let i=13;i>=0;i--){const t=sum(midnight-i*day,midnight-i*day+day);eff.push(t.kwh>0.3&&t.km>1?dist(t.km)/t.kwh:null)}
-    const vals=eff.filter(v=>v!=null),mx=Math.max(1,...vals),avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
-    const bars=eff.map((v,i)=>v==null?'':`<rect x="${i*30+3}" y="${(60-v/mx*56).toFixed(1)}" width="24" height="${(v/mx*56).toFixed(1)}" rx="3" fill="${v>=avg?'#19c37d':'#4c93ff'}"/>`).join('');
-    const rows=all.slice(0,2).map(r=>`<div class="m" style="display:flex;justify-content:space-between;align-items:center">
-      <div><div style="font-weight:600">${r.now?'This journey':new Date(r.start).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}</div>
-      <div class="k">${f(dist(r.km),1)} ${du()} · ${f(r.kwh,1)} kWh · £${(r.kwh*price).toFixed(2)}</div></div>
-      <div class="v">${r.km>0.5&&r.kwh>0.1?f(dist(r.km)/r.kwh,1)+'<small>'+du()+'/kWh</small>':'--'}</div></div>`).join('');
-    el.innerHTML=`<div class="frost"><h2>Journeys &amp; costs</h2><div class="g3">${tiles}</div>
-      <div><div class="k" style="color:var(--muted);font-size:16px">${du()}/kWh each day, last 14 days${avg?' · average '+avg.toFixed(1):''}</div><svg viewBox="0 0 420 62" style="width:100%;height:62px">${bars}</svg></div>
-      ${rows}<div class="hint">Battery energy used + 10% charging losses, at ${f(price/1.1*100,0)}p/kWh (set on the phone)</div></div>`;
+    const tabs=JVIEWS.map((v,i)=>`<div class="jt${i===jView?' on':''}">${v}</div>`).join('');
+    let body;
+    if(jView===0){
+      const t=all.filter(x=>x.start>=now-30*day),km=t.reduce((a,x)=>a+x.km,0),kwh=t.reduce((a,x)=>a+x.kwh,0),cost=kwh*price,d=dist(km);
+      const cell=(v,k)=>`<div class="js"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+      body=`<div class="jg">${cell('£'+cost.toFixed(2),'cost to charge')+cell(f(d,0)+'<small>'+du()+'</small>','driven')+cell(d>1?Math.round(cost*100/d)+'<small>p/'+du()+'</small>':'--','per '+(miles?'mile':'km'))
+        +cell(kwh>0.3&&km>1?f(dist(km)/kwh,1)+'<small>'+du()+'/kWh</small>':'--','efficiency')+cell(f(kwh,0)+'<small>kWh</small>','energy used')+cell(t.length,'journeys')}</div>`;
+    }else if(jView===1){
+      const days=[];for(let i=13;i>=0;i--){const a=midnight-i*day;let km=0,kwh=0;for(const x of all)if(x.start>=a&&x.start<a+day){km+=x.km;kwh+=x.kwh}days.push({d:new Date(a),v:kwh>0.3&&km>1?dist(km)/kwh:null})}
+      const vals=days.map(x=>x.v).filter(v=>v!=null),mx=Math.max(1,...vals)*1.15,avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,H0=150,W=34;
+      const y=v=>(H0-v/mx*H0).toFixed(1);
+      const bars=days.map((x,i)=>`${x.v==null?'':`<rect x="${i*W+5}" y="${y(x.v)}" width="${W-10}" height="${(x.v/mx*H0).toFixed(1)}" rx="3" fill="${x.v>=avg?'#19a865':'#3d86f0'}"/><text x="${i*W+W/2}" y="${(+y(x.v)-4).toFixed(1)}" class="bv">${x.v.toFixed(1)}</text>`}<text x="${i*W+W/2}" y="${H0+17}" class="bd">${'SMTWTFS'[x.d.getDay()]}</text>`).join('');
+      const al=avg?`<line x1="0" x2="${14*W}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--muted)" stroke-dasharray="5 4"/>`:'';
+      body=`<div class="jk">${du()}/kWh each day, last 14 days${avg?' · dashed line: average '+avg.toFixed(1):''} · green beats it</div><svg viewBox="0 -4 ${14*W} ${H0+24}" class="jc">${al}${bars}</svg>`;
+    }else{
+      const rows=all.slice(0,4).map(r=>`<div class="jr"><div><b>${r.now?'This journey':new Date(r.start).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}</b><span>${f(dist(r.km),1)} ${du()} · £${(r.kwh*price).toFixed(2)}</span></div>
+        <div class="v">${r.km>0.5&&r.kwh>0.1?f(dist(r.km)/r.kwh,1)+'<small>'+du()+'/kWh</small>':'--'}</div></div>`).join('');
+      body=rows||'<div class="jk">No journeys yet.</div>';
+    }
+    el.innerHTML=`<div class="frost jv"><div class="jtabs">${tabs}</div><div class="jb">${body}</div><div class="hint" style="font-size:15px">Turn the knob to switch · cost is battery energy + 10% losses at ${f(price/1.1*100,0)}p/kWh</div></div>`;
   }else if(p==='Music'){
     const m=D.media,art=artUrl||'';
     if(!m||!m.title){el.innerHTML=`<div class="frost"><h2>Music</h2><div style="color:var(--soft);font-size:18px">${D.mediaPermission===false?'Open the i3D app on your phone and finish the setup list to show what is playing.':'Nothing playing.'}</div>
@@ -481,7 +512,7 @@ function drawPanel(){
     const [nm,sub]=carName();
     el.innerHTML=`<div class="frost" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(180deg,transparent 50%,var(--bg) 64%);justify-content:flex-end">
       <h2>${esc(nm)}</h2><div style="color:var(--soft)">${esc(sub)}</div>
-      <div class="hint" style="margin-top:6px;font-size:15px;color:var(--soft)">Press the knob for display, colour and battery</div></div>`;
+      <div class="hint" style="margin-top:6px;font-size:15px;color:var(--soft)">Press the knob for display, car picture and car checks</div></div>`;
   }else el.innerHTML='';
 }
 const WX_SVG={
@@ -757,6 +788,8 @@ function openMenu(title,items,sel,wait){$('#toast').hidden=true;menu={title,item
 // a handful of options shown as cards, like the home screen - for choosing between a few things,
 // never for scrolling a long list of names (that stays a list, see openMenu)
 function openCardMenu(title,items,sel){$('#toast').hidden=true;menu={title,items,sel:Math.min(sel||0,items.length-1),kind:'cards'};drawMenu();menuAlive()}
+// big buttons with a coloured icon each, three across and two down, scrolling for more: easy to tell apart at a glance
+function openButtons(title,items,sel){$('#toast').hidden=true;menu={title,items,sel:Math.min(sel||0,items.length-1),kind:'buttons'};drawMenu();menuAlive()}
 function closeMenu(){menu=null;clearTimeout(menuTimer);drawMenu()}
 // the now-playing screen stays up; the music tiles get longer than a list, since there is more to look at
 function menuAlive(){clearTimeout(menuTimer);const ms=menu&&menu.kind==='now'?0:menu&&menu.kind==='tiles'?45000:MENU_IDLE_MS;if(ms)menuTimer=setTimeout(closeMenu,ms)}
@@ -775,6 +808,12 @@ function drawMenu(){
   if(!menu){if(!el.hidden)el.hidden=true;return}
   if(full){if(!el.hidden)el.hidden=true;drawMusicScreen();return}
   if(el.hidden)el.hidden=false;
+  if(menu.kind==='buttons'){
+    const n=menu.items.length,btns=menu.items.map((it,i)=>`<div class="btn${i===menu.sel?' on':''}${it.dim?' dim':''}"><div class="bi" style="--c:${it.c||'#1c69d4'}"><svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Near}</svg></div><div class="bt">${esc(it.label)}</div>${it.note?`<div class="bx">${esc(it.note)}</div>`:''}</div>`).join('');
+    H('#menu',`<div class="mt"><span>${esc(menu.title)}</span><small>${n>6?(menu.sel+1)+' of '+n+' · turn for more':'turn to choose · press to select'}</small></div><div class="btns">${btns}</div>`);
+    const on=$('#menu .btn.on');if(on)on.scrollIntoView({block:'nearest'});
+    return;
+  }
   if(menu.kind==='cards'){
     // a card flagged bl:1 (eg. Resume) is pinned to the bottom-left cell: fix the row count
     // explicitly and give it a definite row, since grid-row:-1 only reaches the EXPLICIT grid
@@ -819,48 +858,72 @@ function sectionMenu(){
 // settings: how the screen looks, the car colour, battery detail, and the odd extras
 const THEMES=['auto','day','night'],THEME_NAMES={auto:'Automatic',day:'Day',night:'Night'};
 function settingsMenu(sel){
-  const t=store.get('theme','auto'),b=Math.floor(paint/4)%9,e=paint%4;
+  const t=store.get('theme','auto'),b=Math.floor(paint/4)%9,e=paint%4,w=carChecks().filter(x=>x.warn);
   const cards=[{label:'‹ Home screen',icon:'Home',act:goHome}];
   const iDisplay=cards.length;
   cards.push({label:'Display',icon:'Display',note:THEME_NAMES[t],act(){store.set('theme',THEMES[(THEMES.indexOf(t)+1)%3]);mapTheme();settingsMenu(iDisplay)}});
   const iColour=cards.length;
   cards.push({label:'Car picture',icon:'Car',note:paint===YOUR_CAR?'Your car: Protonic Blue · Black':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){carPicker(()=>settingsMenu(iColour))}});
-  cards.push({label:'Battery',icon:'Battery',note:D.soc!=null?f(D.soc)+'%':'',act:batteryMenu});
-  if(menuData(true).videos.length)cards.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
-  openCardMenu('Settings',cards,sel==null?1:sel);
+  cards.push({label:'Car checks',icon:'Alerts',note:w.length?'⚠ '+w[0].label+(w.length>1?' +'+(w.length-1):''):'all OK',act:checksMenu});
+  openCardMenu('Settings',cards,sel==null?(w.length?3:1):sel);
 }
-// battery detail: a plain read-out, nothing here to choose
-function batteryMenu(){
-  const it=[backTo(settingsMenu)];
-  it.push({label:'Energy left (est.)',note:f(D.soc!=null?D.soc/100*USABLE_KWH:null,1)+' of '+USABLE_KWH+' kWh',dim:1});
-  it.push({label:'Battery temperature',note:D.batteryC!=null?f(temp(D.batteryC))+' '+tu():'--',dim:1});
-  it.push({label:'12 V battery',note:D.battery12v!=null?f(D.battery12v)+'%':'--',dim:1});
-  if(!/^no /i.test(tyreInfo()))it.push({label:'Tyres (bar)',note:tyreInfo(),dim:1});
-  openMenu('Battery',it,1);
+// the car's own readings, each with a plain verdict; anything worth knowing about is marked and shown on Home
+const leaves=o=>{const out=[];const walk=(v,k)=>{if(v&&typeof v==='object'){for(const n in v)walk(v[n],n);return}if(typeof v==='number')out.push([k,v])};walk(o,'');return out};
+const nice=k=>String(k).replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+function carChecks(){
+  const c=[],add=(label,note,warn)=>c.push({label,note,warn:!!warn});
+  if(D.soc!=null)add('High-voltage battery',f(D.soc)+'%'+(D.soc<15?' · charge soon':''),D.soc<15);
+  if(D.battery12v!=null){const v=D.battery12v,volts=v>5&&v<17,low=volts?v<12:v<60;   // some cars send volts, others a percentage
+    add('12 V battery',(volts?f(v,1)+' V':f(v)+'%')+(low?' · low, get it checked':''),low)}
+  if(D.batteryC!=null)add('Battery temperature',f(temp(D.batteryC))+' '+tu()+(D.batteryC<5?' · cold: slower charging, less range':D.batteryC>40?' · hot':''),D.batteryC<5||D.batteryC>40);
+  const ty=tyreScan(),tv=Object.values(ty);
+  if(tv.length){const lo=Math.min(...tv),hi=Math.max(...tv);add('Tyres',tyreInfo()+(lo<2.0?' · one is low':hi-lo>0.3?' · uneven':''),lo<2.0||hi-lo>0.3)}
+  const open=k=>D[k]!=null?leaves(D[k]).filter(([n,v])=>v!==0&&v!==255&&!/lock/i.test(n)):null;
+  const doors=open('w:doors'),boot=open('w:trunk');
+  if(doors)add('Doors',doors.length?'open: '+doors.map(x=>nice(x[0])).join(', '):'all closed',doors.length&&moving());
+  if(boot)add('Boot',boot.length?'open':'closed',boot.length&&moving());
+  const pb=D['w:parkingBrake']!=null?leaves(D['w:parkingBrake']).some(([n,v])=>v!==0&&v!==255):null;
+  if(pb!=null)add('Parking brake',pb?'on':'off',pb&&moving());
+  if(!c.length)add('No readings from the car yet','',false);
+  return c;
 }
+function checksMenu(){
+  const it=[backTo(()=>settingsMenu(3))];
+  carChecks().forEach(x=>it.push({label:(x.warn?'⚠ ':'')+x.label,note:x.note,dim:!x.warn}));
+  openMenu('Car checks',it,0);
+}
+// a new warning while driving pops up once
+let warned='';
+function checkWarnings(){const w=carChecks().filter(x=>x.warn).map(x=>x.label).join(',');if(w&&w!==warned&&!menu)toast('⚠ '+w.split(',').join(' · ')+' – see Settings › Car checks');warned=w}
 function navMenu(){
-  const d=menuData(true),it=start(),first=it.length,m=D.media;
+  const d=menuData(true),it=[],m=D.media,c=D.call;
+  const C={place:'#1c69d4',work:'#6a4cc4',saved:'#c99a06',voice:'#d9483b',type:'#5a6b80',charge:'#2e9e4f',loo:'#0f8fa8',recent:'#7d8794',stop:'#c0392b',event:'#e67e22',media:'#8e44ad'};
+  if(c&&c.ongoing)it.push({label:'Hang up',icon:'Call',c:C.stop,note:c.name||'',act(){N.hangup();closeMenu()}});
+  else if(c)it.push({label:'Answer',icon:'Call',c:C.charge,note:c.name||'',act(){N.answer();closeMenu()}},{label:'Decline',icon:'Call',c:C.stop,act(){N.hangup();closeMenu()}});
+  it.push({label:'Back',icon:'Back',c:'#5a6b80',note:'home screen',act:goHome});
+  const first=it.length;
   // during a route the first choice just goes back to the map, so a stray press can't end the route
-  if(route)it.push({label:'Back to the map',note:route.name?'to '+route.name:'',act:closeMenu});
-  if(m&&m.title)it.push({label:'Now playing',note:m.title,act(){nowMenu(navMenu)}});
-  if(route&&route.alts.length&&route.along<3000)it.push({label:'Other routes',note:route.alts.length+' more'+(route.via?' · now via '+route.via:''),act:routesMenu});
-  if(route)it.push({label:'Recalculate route',act(){window.i3recalc();closeMenu()}},{label:'Stop navigation',act(){stopNav();closeMenu()}});
-  d.places.forEach(p=>it.push({label:p.name,note:'saved',act(){goTo(p)}}));
-  it.push({label:'Speak a place',note:'voice',act(){hear('place')}});
+  if(route)it.push({label:'Back to the map',icon:'Map',c:C.place,note:route.name?'to '+route.name:'',act:closeMenu});
+  if(route&&route.alts.length&&route.along<3000)it.push({label:'Other routes',icon:'Map',c:C.work,note:route.alts.length+' more'+(route.via?' · now via '+route.via:''),act:routesMenu});
+  if(route)it.push({label:'Recalculate route',icon:'Refresh',c:C.recent,act(){window.i3recalc();closeMenu()}},{label:'Stop navigation',icon:'Stop',c:C.stop,act(){stopNav();closeMenu()}});
+  d.places.forEach(p=>{const nm=String(p.name).toLowerCase();
+    it.push({label:p.name,icon:nm==='home'?'Home':nm==='work'?'Work':'Star',c:nm==='home'?C.place:nm==='work'?C.work:C.saved,note:'saved',act(){goTo(p)}})});
+  it.push({label:'Speak a place',icon:'Voice',c:C.voice,note:'say where',act(){hear('place')}});
+  it.push({label:'Type a place…',icon:'Keyboard',c:C.type,note:'letter wheel',search:1,act(){closeMenu();N.search()}});
   const ev=D.event;
-  if(ev&&ev.where)it.push({label:ev.title,note:new Date(ev.begin).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),act(){waiting('Finding '+ev.where.split(',')[0]);N.lookup(ev.where)}});
+  if(ev&&ev.where)it.push({label:ev.title,icon:'Calendar',c:C.event,note:new Date(ev.begin).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),act(){waiting('Finding '+ev.where.split(',')[0]);N.lookup(ev.where)}});
   const ch=nearestCharger();
-  yourChargers().forEach(n=>it.push({label:'★ '+n.c.name,note:chgNote(n)||'your charger',act(){goTo({lat:n.c.lat,lon:n.c.lon,name:n.c.name})}}));
-  if(ch)it.push({label:'Nearest charger',note:fmtD(ch.d*1.25)+' · '+ch.c.name,act(){goTo({lat:ch.c.lat,lon:ch.c.lon,name:ch.c.name||'Charger'})}});
-  it.push({label:'All chargers nearby',note:chargers.length?chargers.length+' found':pos?'looking…':'waiting for position',act(){if(chargers.length||favChargers().length)chargersMenu();else toast(pos?'Still looking for chargers…':'Waiting for the car\'s position')}});
-  it.push({label:'Public toilets',note:'nearby',act:toiletsMenu});
+  yourChargers().forEach(n=>it.push({label:n.c.name,icon:'Star',c:C.charge,note:'★ '+(chgNote(n)||'your charger'),act(){goTo({lat:n.c.lat,lon:n.c.lon,name:n.c.name})}}));
+  if(ch)it.push({label:'Nearest charger',icon:'Chargers',c:C.charge,note:fmtD(ch.d*1.25)+' · '+ch.c.name,act(){goTo({lat:ch.c.lat,lon:ch.c.lon,name:ch.c.name||'Charger'})}});
+  it.push({label:'All chargers',icon:'Chargers',c:C.charge,note:chargers.length?chargers.length+' nearby':pos?'looking…':'waiting for position',act(){if(chargers.length||favChargers().length)chargersMenu();else toast(pos?'Still looking for chargers…':'Waiting for the car\'s position')}});
+  it.push({label:'Public toilets',icon:'Toilet',c:C.loo,note:'nearby',act:toiletsMenu});
+  if(m&&m.title)it.push({label:'Now playing',icon:'Music',c:C.media,note:m.title,act(){nowMenu(navMenu)}});
   const saved=new Set(d.places.map(p=>String(p.name).toLowerCase()));
-  d.recents.filter(p=>!saved.has(String(p.name).toLowerCase())).forEach(p=>it.push({label:p.name,note:'recent',act(){goTo(p)}}));
-  it.push({label:'Type a place…',note:'letter wheel',search:1,act(){closeMenu();N.search()}});
-  if(!d.places.length)it.push({label:'Save Home and Work in the i3D phone app',dim:1});
+  d.recents.filter(p=>!saved.has(String(p.name).toLowerCase())).forEach(p=>it.push({label:p.name,icon:'Recents',c:C.recent,note:'recent',act(){goTo(p)}}));
+  if(!d.places.length)it.push({label:'Save Home and Work',icon:'Home',c:C.recent,note:'in the i3D phone app',dim:1});
   // with no route, the knob starts on your first saved place (Home), so a usual trip is one press
   const home1=route?-1:it.findIndex(x=>x.note==='saved');
-  openMenu('Navigate',it,home1>0?home1:first);
+  openButtons('Navigate',it,home1>0?home1:first);
 }
 // calls a person. Someone with more than one number gets a list to pick from first
 function ring(c,number){
@@ -921,18 +984,26 @@ window.i3toast=t=>toast(t);
 // top level: the two groups, then the mini player for what was last playing
 let phoneApps=null;       // the phone's music apps, as last listed by the phone
 function musicMenu(sel){musicTop(sel);N.musicOpen()}
+// the Music screen: at most eight buttons in two rows, so nothing is off the screen.
+// Back, Speak (any station or show), Radio, Podcasts, the two last things played, what's playing, phone apps
+function lastPlayed(){
+  let l=store.get('music.recent',[]);
+  if(!l.length)l=[store.get('radio.recent',[])[0],store.get('pod.recent',[])[0]].filter(Boolean);
+  return l.slice(0,2);
+}
 function musicTop(sel){
-  const favs=store.get('radio.favs',[]),subs=store.get('pod.subs',[]),m=D.media;
+  const m=D.media,again=()=>musicMenu();
   const it=[{label:'‹ Home',icon:'Home',act:goHome},
-    {label:'Radio',icon:'Radio',note:favs.length?favs.length+' saved':'Near you & UK',act:()=>radioMenu()},
-    {label:'Podcasts',icon:'Podcast',note:subs.length?subs.length+' shows':'UK top shows',act:()=>podcastMenu()}];
-  // the phone's own music apps only when i3D is allowed to see and control them
-  if(D.mediaPermission!==false&&phoneApps&&phoneApps.length)
-    it.push({label:'Phone apps',icon:'Music',note:phoneApps.length+' apps',act:()=>phoneAppsMenu()});
-  // what's playing sits bottom left: there to go back to, but not the first thing offered
-  if(m&&m.title)it.push({label:'Now playing',icon:m.playing?'Play':'Pause',art:artUrl||'',note:m.title,bl:1,act:()=>nowMenu(()=>musicMenu())});
-  if(menuData().videos.length)it.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
-  openTiles('Music',it,sel==null?1:sel,{top:true,big:true});
+    {label:'Speak',icon:'Voice',note:'a station or show',act(){hear('music')}},
+    {label:'Radio',icon:'Radio',note:'stations',act:()=>radioMenu()},
+    {label:'Podcasts',icon:'Podcast',note:'shows',act:()=>podcastMenu()}];
+  lastPlayed().forEach(x=>it.push({label:x.title,note:'played last · '+(x.kind==='station'?'radio':x.show||'podcast'),art:x.art||'',fav:x.kind==='station',
+    icon:x.kind==='station'?'Radio':'Podcast',act(){playItem(x,again)}}));
+  if(m&&m.title)it.push({label:'Now playing',icon:m.playing?'Play':'Pause',art:artUrl||'',note:m.title,act:()=>nowMenu(again)});
+  const phone=D.mediaPermission!==false&&phoneApps&&phoneApps.length,video=menuData().videos.length;
+  if(phone)it.push({label:'Phone apps',icon:'Music',note:phoneApps.length+' apps',act:()=>phoneAppsMenu()});
+  if(video&&it.length<8)it.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
+  openTiles('Music',it.slice(0,8),sel==null?2:sel,{top:true,big:true});
 }
 // Spotify, Amazon Music, BBC Sounds...: they only list their music for apps they approve,
 // so they're started on the phone and controlled from the car
@@ -940,6 +1011,7 @@ function phoneAppsMenu(sel){
   const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(3)}];
   (phoneApps||[]).forEach((label,i)=>{const name=String(label).replace(/ \(playing\)$/,''),on=/\(playing\)$/.test(label);
     it.push({label:name,initial:1,note:on?'playing now':moving()?'pull over to choose':'start it on the phone',act(){waiting(name);N.musicPick(i)}})});
+  if(menuData().videos.length)it.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
   openTiles('Phone apps',it,sel==null?1:sel,{phone:true,big:true,hint:moving()?'Pull over to choose on your phone, then control it here':'Start one on your phone when parked, then control it here'});
 }
 // the phone answers musicOpen and musicPick here
@@ -948,7 +1020,7 @@ window.i3music=function(r){
   if(r.top){
     phoneApps=(r.rows||[]).filter(x=>x!=='No music apps found');
     if(menu&&menu.phone)phoneAppsMenu(menu.sel);
-    else if(menu&&(menu.top||menu.wait))musicTop(menu.top?menu.sel:undefined);
+    else if(menu&&menu.top)musicTop(menu.sel);     // not while listening or loading: that would throw the driver out
     return;
   }
   if(!menu||!menu.wait)return;      // the driver moved on while it was loading
@@ -961,15 +1033,19 @@ window.i3music=function(r){
 // radio: ways in first, then saved and recent stations
 const stationTile=(x,group,back)=>({label:x.title,note:x.sub,art:x.art,icon:'Radio',fav:1,group,act(){playItem(x,back)}});
 function radioMenu(sel){
-  const favs=store.get('radio.favs',[]),rec=store.get('radio.recent',[]);
-  const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(1)},
-    {label:'Speak a station',icon:'Voice',note:'say its name',act(){hear('radio')}},
-    {label:'Near you',icon:'Near',note:'local stations',act(){loadList('near',JSON.stringify(pos?{lat:pos[1],lon:pos[0]}:{}),'Near you',radioMenu)}},
-    {label:'UK top',icon:'Chart',note:'most played',act(){loadList('uk','','UK top stations',radioMenu)}},
-    {label:'Genres',icon:'Tag',note:GENRES.slice(0,3).join(', ')+'…',act:genreMenu}];
-  if(favs.length)it.push({label:'Your stations',icon:'Heart',note:favs.length+' saved',act:()=>savedList('Your stations','radio.favs',radioMenu)});
-  if(rec.length)it.push({label:'Recently played',icon:'Recents',art:rec[0].art||'',fav:rec[0].kind==='station',note:rec[0].title,act:()=>savedList('Recently played','radio.recent',radioMenu)});
-  openTiles('Radio',it,sel!=null?sel:favs.length?5:2,{big:true});
+  const favs=store.get('radio.favs',[]),rec=store.get('radio.recent',[]),seen=new Set(),back=()=>radioMenu();
+  const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(2)}];
+  favs.forEach(x=>{seen.add(x.id);it.push(stationTile(x,it.length===1?'Your stations':undefined,back))});
+  rec.filter(x=>!seen.has(x.id)).slice(0,4).forEach((x,i)=>{seen.add(x.id);it.push(stationTile(x,i===0?'Played lately':undefined,back))});
+  it.push({label:'Loading…',icon:'Recents',dim:1,loading:1},{label:'Genres',icon:'Tag',note:GENRES.slice(0,3).join(', ')+'…',act:genreMenu});
+  // stations near the car (or the UK's most played) arrive a moment later, in place of Loading
+  autoTiles('Radio',it,pos?'near':'uk',pos?JSON.stringify({lat:pos[1],lon:pos[0]}):'',pos?'Near you':'UK top',seen,back,sel!=null?sel:1);
+}
+// a screen of tiles that shows straight away and has a list from the phone added when it arrives
+function autoTiles(title,it,kind,arg,group,seen,back,sel){
+  if(!it.some(x=>x.loading))it.push({label:'Loading…',icon:'Recents',dim:1,loading:1});
+  openTiles(title,it,sel,{autos:[{kind,arg:String(arg||''),group}],seen,back});
+  N.audioList(kind,String(arg||''));
 }
 // saved or recent stations and episodes, as tiles to play from
 function savedList(title,key,back){
@@ -993,15 +1069,12 @@ function follow(show){
   keep('pod.subs',Object.assign({},show,{id:show.feed}),FAV_MAX);toast('Following '+show.title);
 }
 function podcastMenu(sel){
-  const rec=store.get('pod.recent',[]),subs=store.get('pod.subs',[]);
-  const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(2)},
-    {label:'Speak a show',icon:'Voice',note:'say its name',act(){hear('podcast')}},
-    {label:'UK top shows',icon:'Chart',note:'from the charts',act(){loadList('charts','','UK top podcasts',podcastMenu)}}];
-  if(rec.length)it.push({label:'Carry on',icon:'Play',art:rec[0].art||'',note:rec[0].title,act:()=>savedList('Carry on listening','pod.recent',podcastMenu)});
-  if(subs.length)it.push({label:'Your shows',icon:'Heart',note:subs.length+' followed',act:()=>savedList('Your shows','pod.subs',podcastMenu)});
-  openTiles('Podcasts',it,sel!=null?sel:rec.length?3:2,{big:true});
+  const rec=store.get('pod.recent',[]),subs=store.get('pod.subs',[]),seen=new Set(),back=()=>podcastMenu();
+  const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(3)}];
+  rec.slice(0,3).forEach((e,i)=>it.push({label:e.title,note:'carry on · '+(e.show||''),art:e.art,icon:'Play',group:i===0?'Carry on':undefined,act(){playItem(e,back)}}));
+  subs.forEach((x,i)=>{seen.add(x.id);seen.add(x.feed);it.push(showTile(x,i===0?'Your shows':undefined))});
+  autoTiles('Podcasts',it,'charts','','UK top shows',seen,back,sel!=null?sel:1);
 }
-
 // a list from the phone: stations, shows or episodes. Kept, so Back from the player returns to it
 let listReq=0;
 function loadList(kind,arg,title,back){
@@ -1009,6 +1082,17 @@ function loadList(kind,arg,title,back){
   N.audioList(kind,String(arg||''));
 }
 window.i3audio=function(r){
+  // a screen waiting for one or more lists to add (Radio, Podcasts, a spoken search)
+  const w=menu&&menu.autos&&menu.autos.find(a=>a.kind===r.kind&&a.arg===r.arg);
+  if(w){
+    menu.autos=menu.autos.filter(a=>a!==w);
+    const items=menu.items.slice(),seen=menu.seen;let at=items.findIndex(y=>y.loading);
+    if(at<0)at=items.length;else if(!menu.autos.length)items.splice(at,1);
+    const add=(r.items||[]).filter(x=>!seen.has(x.id)&&!(x.feed&&seen.has(x.feed)));
+    add.forEach((x,i)=>{seen.add(x.id);items.splice(at+i,0,x.kind==='podcast'?showTile(x,i===0?w.group:undefined):stationTile(x,i===0?w.group:undefined,menu.back))});
+    if(!menu.autos.length&&items.length<=1)items.push({label:r.error||'Nothing found',icon:'Recents',dim:1});
+    menu.items=items;menu.sel=Math.min(menu.sel,items.length-1);drawMenu();return;
+  }
   if(!menu||!menu.wait||menu.listKind!==r.kind||menu.listArg!==r.arg)return;     // the driver moved on
   showAnswer(r,menu.title,menu.back);
 };
@@ -1032,7 +1116,7 @@ function showAnswer(r,title,back,sel){
 let nowItem=null,nowAt=0;
 function playItem(x,back){
   N.audioPlay(JSON.stringify(x));
-  keep(x.kind==='station'?'radio.recent':'pod.recent',x,RECENT_MAX);
+  keep(x.kind==='station'?'radio.recent':'pod.recent',x,RECENT_MAX);keep('music.recent',x,4);
   nowMenu(back,x);
 }
 // whether the now-playing screen is about i3D's own player: the phone says so, or it was asked a moment ago
@@ -1153,6 +1237,13 @@ window.i3heard=function(kind,text,problem){
   if(!h||h.kind!==kind||!menu||!menu.wait)return;       // the driver moved on
   if(problem||!text){closeMenu();toast(problem||'Didn\'t catch that');return}
   if(kind==='place'){waiting('Finding "'+text+'"');N.lookup(text)}
+  else if(kind==='music'){
+    // one spoken search for both: stations, then shows, each added as it arrives
+    const back=()=>musicMenu(1);
+    openTiles('"'+text+'"',[{label:'‹ Music',icon:'Back',act:back},{label:'Searching…',icon:'Recents',dim:1,loading:1}],1,
+      {autos:[{kind:'radiosearch',arg:text,group:'Radio stations'},{kind:'podsearch',arg:text,group:'Podcasts'}],seen:new Set(),back});
+    N.audioList('radiosearch',text);N.audioList('podsearch',text);
+  }
   else if(kind==='radio')loadList('radiosearch',text,'"'+text+'"',radioMenu);
   else if(kind==='podcast')loadList('podsearch',text,'"'+text+'"',podcastMenu);
   else if(kind==='name'){
@@ -1220,6 +1311,11 @@ const ICON={
   Resume:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
   Video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
   Display:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8M12 17v3"/>',
+  Work:'<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5h6v2.5M3 13h18"/>',
+  Star:'<path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6-5.35-2.85-5.35 2.85 1-6L3.3 9.6l6-.9z"/>',
+  Toilet:'<circle cx="7.5" cy="4.5" r="1.7"/><circle cx="16.5" cy="4.5" r="1.7"/><path d="M5.5 8h4l-.5 6H6zM7.5 14v6M16.5 8l-3 8h6zM15.5 16v4M17.5 16v4"/>',
+  Calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  Refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   Battery:'<rect x="2.5" y="8" width="17" height="8" rx="1.5"/><path d="M19.5 10.5h2v3h-2z" fill="currentColor"/><path d="M6 10.5v3M9 10.5v3" stroke-width="1.6"/>'
 };
 // your car is the tall card on the left, then six: Places (navigation and chargers together) and the rest
@@ -1232,7 +1328,7 @@ function cardLine(k){
   if(k==='Music')return m&&m.title?m.title:'Choose something to play';
   if(k==='Map')return 'The map on the whole screen';
   if(k==='Car')return (D.soc!=null?f(D.soc)+'% · ':'')+(D.rangeKm!=null?f(D.rangeKm)+(miles?' mi':' km'):'Range and trip');
-  if(k==='Settings')return 'Display · car picture · battery';
+  if(k==='Settings'){const w=carChecks().filter(x=>x.warn);return w.length?'⚠ '+w.map(x=>x.label).join(' · '):'Display · car picture · car checks'}
   if(k==='Chargers'){const y=yourChargers()[0];if(y&&pos)return '★ '+y.c.name+' · '+fmtD(y.d*1.25);const n=nearestCharger();return n?fmtD(n.d*1.25)+' · '+n.c.name:'Charging points nearby'}
   if(k==='Journey'){const t=todayTotals();return t.km>0.2?'Today '+f(dist(t.km),0)+' '+du()+' · £'+t.cost.toFixed(2):'Trips and what they cost'}
   const last=(D.notes||[])[0];
