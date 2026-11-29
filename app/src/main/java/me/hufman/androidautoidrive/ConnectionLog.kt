@@ -17,7 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 object ConnectionLog {
 	private const val TAG = "ConnectionLog"
 	private const val FILE = "connection.log"
-	private const val MAX_LINES = 300
+	private const val MAX_LINES = 500
 
 	private val lines = java.util.ArrayDeque<String>()
 	private var file: File? = null
@@ -61,6 +61,9 @@ object ConnectionLog {
 
 	/** A car app stopped by itself: written every time, since each one is part of the story */
 	fun stopped(message: String) = add(message, true, always = true)
+
+	/** A change worth seeing every time it happens, such as MyBMW's link changing state */
+	fun change(message: String) = add(message, false, always = true)
 
 	/** i3D's own screen was created in the car */
 	fun appShown() {

@@ -7,7 +7,6 @@ import android.content.IntentFilter
 import android.os.SystemClock
 import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
-import androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
 import java.text.NumberFormat
 
 class BclStatusListener(val context: Context, val callback: () -> Unit = {}): BroadcastReceiver() {
@@ -44,8 +43,10 @@ class BclStatusListener(val context: Context, val callback: () -> Unit = {}): Br
 
 	fun subscribe() {
 		if (!subscribed) {
-			ContextCompat.registerReceiver(context, this, IntentFilter(BCL_REPORT), RECEIVER_NOT_EXPORTED)
-			ContextCompat.registerReceiver(context, this, IntentFilter(BCL_TRANSPORT), RECEIVER_NOT_EXPORTED)
+			// i3D: these reports come from MyBMW, another app, so the receiver has to take broadcasts from
+			// other apps. It was registered as not exported, so Android never passed the reports on.
+			ContextCompat.registerReceiver(context, this, IntentFilter(BCL_REPORT), ContextCompat.RECEIVER_EXPORTED)
+			ContextCompat.registerReceiver(context, this, IntentFilter(BCL_TRANSPORT), ContextCompat.RECEIVER_EXPORTED)
 			subscribed = true
 		}
 	}

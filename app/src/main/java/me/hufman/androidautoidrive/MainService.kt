@@ -26,6 +26,7 @@ import me.hufman.androidautoidrive.carapp.carinfo.CarInformationDiscoveryService
 import me.hufman.androidautoidrive.cds.CDSEventHandler
 import me.hufman.androidautoidrive.cds.CDSVehicleLanguage
 import me.hufman.androidautoidrive.connections.BtStatus
+import me.hufman.androidautoidrive.connections.MyBmwLink
 import me.hufman.androidautoidrive.connections.UsbStatus
 import me.hufman.androidautoidrive.phoneui.DonationRequest
 import me.hufman.androidautoidrive.phoneui.NavHostActivity
@@ -61,6 +62,12 @@ class MainService: Service() {
 	private var quickDrops = 0
 	private var settleLogged: Long? = null
 	private var connectedAt = 0L
+	/** i3D: MyBMW's own reports on its link to the car; a change of state is a reason to look again */
+	val myBmwLink by lazy { MyBmwLink(applicationContext) { handler.post { combinedCallback() } } }
+	private var linkHoldLogged: Long? = null
+	/** i3D: whether the car link was there at the last look, and since when, for the connection log */
+	private var linkUp = false
+	private var linkUpAt = 0L
 
 	val securityServiceThread by lazy { SecurityServiceThread(securityAccess) }
 
@@ -218,6 +225,7 @@ class MainService: Service() {
 		appSettings.callback = null
 
 		carProberThread?.quitSafely()
+		myBmwLink.stop()
 		btStatus.unregister()
 		usbStatus.unregister()
 		handler.removeCallbacks(securityRetry)
@@ -255,6 +263,11 @@ class MainService: Service() {
 		// start up car connection listener
 		announceCarAPI()
 		iDriveConnectionReceiver.subscribe(applicationContext)
+		// i3D: which MyBMW is on the phone (some versions break the car's apps), and what it says about its link
+		MyBmwLink.carAppVersions(applicationContext).takeIf { it.isNotEmpty() }?.let {
+			ConnectionLog.event("On the phone: ${it.joinToString(", ")}")
+		}
+		myBmwLink.start()
 		startCarProber()
 		combinedCallback()
 	}
@@ -291,7 +304,10 @@ class MainService: Service() {
 				CarAppAssetResources(applicationContext, "smartthings").getAppCertificateRaw("bmw")?.readBytes(),
 				CarAppAssetResources(applicationContext, "smartthings").getAppCertificateRaw("mini")?.readBytes(),
 				CarAppAssetResources(applicationContext, "cdsbaseapp").getAppCertificateRaw("")?.readBytes()
-			).apply { start() }
+			).apply {
+				myBmwLink = this@MainService.myBmwLink
+				start()
+			}
 		} else {
 			carProberThread?.schedule(1000)
 		}
@@ -380,6 +396,7 @@ class MainService: Service() {
 
 	fun combinedCallback() {
 		synchronized(MainService::class.java) {
+			noteLinkChange()
 			handler.removeCallbacks(shutdownTimeout)
 			startServiceNotification(iDriveConnectionReceiver.brand,
 					ChassisCode.fromCode(carInformationObserver.capabilities["vehicle.type"] ?: "Unknown"),
@@ -394,17 +411,31 @@ class MainService: Service() {
 				if (connectionTime == null) {
 					connectionTime = System.currentTimeMillis()
 				}
+				// i3D: MyBMW reports on its own link to the car. While it says the link is still starting,
+				// nothing sent down it is answered yet, so wait for it to say it is working
+				// (MyBmwLink stops holding off after 20 s, in case a newer MyBMW names its states differently)
+				if (myBmwLink.holdOff) {
+					if (linkHoldLogged != connectionTime) {
+						linkHoldLogged = connectionTime
+						ConnectionLog.event("Waiting for MyBMW's link to the car to start working (it says ${myBmwLink.state})")
+					}
+					handler.removeCallbacks(combinedCallbackRunnable)
+					handler.postDelayed(combinedCallbackRunnable, 500)
+					return
+				}
 				// wait until it's connected long enough. In i3's connection logs, every start that failed was one where
 				// MyBMW announced the car and i3D signed in within a couple of seconds; every one that worked had i3D's
 				// own check sign in and close first, which shows the link is answering. So: straight away when the
 				// check has just proven the link, otherwise give MyBMW's link time to settle, longer after each failure.
 				val proven = System.currentTimeMillis() - (carProberThread?.provenAt ?: 0L) < 20000
 				val settle = if (proven) STARTUP_DEBOUNCE.toLong() else minOf(60000L, 8000L + 15000L * quickDrops)
-				if (!proven && System.currentTimeMillis() - (connectionTime ?: 0) < settle && settleLogged != connectionTime) {
+				// counted from MyBMW's announcement, or from when MyBMW's link started working if that was later
+				val settleFrom = maxOf(connectionTime ?: 0L, myBmwLink.workingSince)
+				if (!proven && System.currentTimeMillis() - settleFrom < settle && settleLogged != connectionTime) {
 					settleLogged = connectionTime
-					ConnectionLog.event("MyBMW announced the car (port ${iDriveConnectionReceiver.port}); giving the link ${settle / 1000} s to settle before signing in")
+					ConnectionLog.event("Giving MyBMW's link ${settle / 1000} s to settle before signing in")
 				}
-				if (System.currentTimeMillis() - (connectionTime ?: 0) < settle) {
+				if (System.currentTimeMillis() - settleFrom < settle) {
 					handler.removeCallbacks(combinedCallbackRunnable)
 					handler.postDelayed(combinedCallbackRunnable, 1000)
 					return
@@ -464,8 +495,9 @@ class MainService: Service() {
 					handler.postDelayed(securityRetry, SECURITY_RETRY_DELAY)
 				} else if (loggedState == "connected") {
 					// dropped within a minute of connecting: next time, wait longer before signing in
-					if (System.currentTimeMillis() - connectedAt < 60000) quickDrops += 1 else quickDrops = 0
-					logState("dropped", "The car link dropped - reconnecting")
+					val upFor = System.currentTimeMillis() - connectedAt
+					if (upFor < 60000) quickDrops += 1 else quickDrops = 0
+					logState("dropped", "The car link dropped ${upFor / 1000} s after i3D signed in - reconnecting (MyBMW's link: ${myBmwLink.summary()})")
 				} else {
 					logState("waiting", "Waiting for the car link from MyBMW ${linkKind()}")
 				}
@@ -483,6 +515,31 @@ class MainService: Service() {
 			}
 			carInformationUpdater.connectionBrand = iDriveConnectionReceiver.brand
 			carInformationUpdater.isConnected = iDriveConnectionReceiver.isConnected && securityAccess.isConnected()
+		}
+	}
+
+	/**
+	 * i3D: writes down when the car link appears and goes. MyBMW's announcement names the brand in
+	 * capitals ("BMW"); i3D's own check names it in lower case. A link that goes before i3D has signed in
+	 * isn't otherwise in the log, and that is the pattern of the failed starts: MyBMW announces the car,
+	 * the car doesn't answer, and MyBMW takes the link away a few seconds later.
+	 */
+	private fun noteLinkChange() {
+		val now = System.currentTimeMillis()
+		val up = iDriveConnectionReceiver.isConnected
+		if (up == linkUp) return
+		linkUp = up
+		if (up) {
+			linkUpAt = now
+			val brand = iDriveConnectionReceiver.brand ?: ""
+			if (brand != brand.lowercase(Locale.ROOT)) {
+				ConnectionLog.change("MyBMW announced the car on port ${iDriveConnectionReceiver.port} (its link: ${myBmwLink.summary()})")
+			}
+		} else {
+			if (loggedState != "connected" && linkUpAt > 0) {
+				ConnectionLog.change("The car link went away ${(now - linkUpAt) / 1000} s after it appeared, before i3D signed in (MyBMW's link: ${myBmwLink.summary()})")
+			}
+			linkUpAt = 0
 		}
 	}
 

@@ -50,6 +50,9 @@
         <package android:name="me.hufman.androidautoidrive.i3dash" />
         <package android:name="me.hufman.androidautoidrive.androidauto" />
         <package android:name="me.hufman.androidautoidrive" />
+        <!-- MyBMW and the MINI app, so the connection log can say which version is on the phone -->
+        <package android:name="de.bmw.connected.mobile20.row" />
+        <package android:name="de.mini.connected.mobile20.row" />
         <!-- Voice input for places, names and replies -->
         <intent>
             <action android:name="android.speech.RecognitionService" />

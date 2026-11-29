@@ -32,6 +32,8 @@ class CarProber(val securityAccess: SecurityAccess, val settings: AppSettings, v
 	@Volatile var signingIn = false
 	/** When this check last signed in and closed again: the link was answering then */
 	@Volatile var provenAt = 0L
+	/** MyBMW's own reports on its link to the car, when MyBMW sends them */
+	@Volatile var myBmwLink: me.hufman.androidautoidrive.connections.MyBmwLink? = null
 
 	val ProberTask = Runnable {
 		val configuredIps = settings[AppSettings.KEYS.CONNECTION_PROBE_IPS]
@@ -52,11 +54,19 @@ class CarProber(val securityAccess: SecurityAccess, val settings: AppSettings, v
 				}
 			}
 		}
+		// i3D: while MyBMW says its link to the car is still starting, opening a connection to it only gets
+		// in the way, so the local link isn't knocked on until MyBMW says it is working
+		val link = myBmwLink
+		if (link?.holdOff == true) {
+			schedule(1000)
+			return@Runnable
+		}
 		// scan the car ports from local BCL tunnel
 		probeHost("127.0.0.1")
 		schedule(2000)
-		if (IDriveConnectionStatus.isConnected && carConnection == null && linkedHost == null) {
+		if (IDriveConnectionStatus.isConnected && carConnection == null && linkedHost == null && link?.fresh != true) {
 			// weird state, assert that we really have no connection
+			// (i3D: not while MyBMW is reporting on its link: it says itself when the link goes)
 			IDriveConnectionStatus.reset()
 		}
 	}
@@ -76,6 +86,8 @@ class CarProber(val securityAccess: SecurityAccess, val settings: AppSettings, v
 
 	/** Whether the car link's port still accepts connections, without signing in */
 	private fun linkStillOpen(): Boolean {
+		// i3D: MyBMW says its link is working, so there's no need to open a connection to it to check
+		if (myBmwLink?.working == true) return true
 		val host = linkedHost ?: return pingCar()
 		return probePort(host, linkedPort) || probePort(host, linkedPort)       // a second try, in case of a blip
 	}

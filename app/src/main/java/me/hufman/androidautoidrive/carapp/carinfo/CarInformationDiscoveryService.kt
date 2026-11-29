@@ -41,6 +41,7 @@ class CarInformationDiscoveryService: CarAppService() {
 		var lastError: Exception? = null
 		for (certName in order) {
 			var discovery: CarInformationDiscovery? = null
+			val began = System.currentTimeMillis()
 			try {
 				me.hufman.androidautoidrive.ConnectionLog.event("Reading the car's details (signed in as $certName)")
 				discovery = CarInformationDiscovery(iDriveConnectionStatus, securityAccess,
@@ -52,7 +53,12 @@ class CarInformationDiscoveryService: CarAppService() {
 				return
 			} catch (e: Exception) {
 				val step = (e as? DiscoveryStepException)?.step ?: discovery?.step ?: "connecting"
-				me.hufman.androidautoidrive.ConnectionLog.problem("Signed in as $certName, the car stopped answering while $step (${e.javaClass.simpleName})")
+				// i3D: what actually went wrong underneath, and how long it took: a time-out after waiting
+				// means the car never answered, a closed connection means the link went away mid-way
+				val cause = (e as? DiscoveryStepException)?.cause ?: e
+				val why = cause.javaClass.simpleName + (cause.message?.takeIf { it.isNotBlank() }?.let { ": " + it.take(70) } ?: "")
+				val took = String.format(java.util.Locale.UK, "%.1f", (System.currentTimeMillis() - began) / 1000.0)
+				me.hufman.androidautoidrive.ConnectionLog.problem("Signed in as $certName, the car stopped answering while $step, after $took s ($why)")
 				try { discovery?.onDestroy() } catch (e2: Exception) {}
 				lastError = e
 			}

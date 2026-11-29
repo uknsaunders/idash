@@ -3,6 +3,13 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 29 November 2026, listening to MyBMW's own link reports
+
+- **What the 11:36 log (build 74) showed:** the same failed start as before. MyBMW announced the car, the car didn't answer the first thing sent down MyBMW's link, and MyBMW took the link away about 8 seconds later, then again every 19 seconds. The starts that worked all had i3D's check sign in before MyBMW announced anything.
+- **MyBMW's reports were being thrown away:** while it has a link to the car, MyBMW broadcasts the link's state about once a second ("WORKING" once data flows through to the car). The listener for these only took broadcasts from i3D itself, so Android never passed them on. Upstream AAIdrive has the same mistake. Now i3D hears them.
+- **Now:** every change in MyBMW's link state goes in the connection log, with how many bytes the car has sent back, so a failed start shows whether MyBMW's link ever reached the car. While MyBMW says its link is still starting, i3D doesn't open a connection to it or sign in. It waits for MyBMW to say the link is working, for up to 20 seconds in case a newer MyBMW names its states differently. The 8-second settle from build 75 is counted from when the link starts working. While MyBMW says the link is working, i3D's 15-second check no longer opens a connection to it.
+- **More in the connection log:** which MyBMW version is on the phone (MyBMW 5.6 to 5.9.2 is known to break the car's apps); when MyBMW announces the car, and when the link goes before i3D has signed in; how long the link was up when it dropped; and, when reading the car's details fails, how long it took and the underlying error (a time-out means the car never answered; a closed connection means the link went away mid-way). The log keeps 500 lines instead of 300.
+
 ## 28 November 2026, giving MyBMW's link time to settle
 
 - **What the 22:34 log showed:** with i3D's check no longer signing in, reading the car's details still stalled when MyBMW announced the car, and MyBMW then dropped the link itself. So the clash is with MyBMW's own start-up: every start that worked had i3D's check sign in and close before MyBMW announced anything; every one that failed had i3D signing in within a couple of seconds of MyBMW's announcement. AAIdrive already waited 1.5 seconds for the link to settle; on this phone and car that isn't enough.
