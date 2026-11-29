@@ -538,11 +538,12 @@ class MainService: Service() {
 		if (up) {
 			linkUpAt = now
 			val brand = iDriveConnectionReceiver.brand ?: ""
-			if (brand != brand.lowercase(Locale.ROOT)) {
+			// (left out while MyBMW's link keeps failing the same way: MyBmwLink sums those up instead)
+			if (brand != brand.lowercase(Locale.ROOT) && !myBmwLink.quiet) {
 				ConnectionLog.change("MyBMW announced the car on port ${iDriveConnectionReceiver.port} (its link: ${myBmwLink.summary()})")
 			}
 		} else {
-			if (loggedState != "connected" && linkUpAt > 0) {
+			if (loggedState != "connected" && linkUpAt > 0 && !myBmwLink.quiet) {
 				ConnectionLog.change("The car link went away ${(now - linkUpAt) / 1000} s after it appeared, before i3D signed in (MyBMW's link: ${myBmwLink.summary()})")
 			}
 			linkUpAt = 0

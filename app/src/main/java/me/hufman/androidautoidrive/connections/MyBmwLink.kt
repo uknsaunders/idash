@@ -27,6 +27,9 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 		const val HOLD_MAX_MS = 20000L
 		/** At most this many state lines a minute, in case the state flickers */
 		private const val LINES_PER_MINUTE = 12
+		/** After this many failed starts in a row, the log gets a summary every few minutes instead of every line */
+		const val QUIET_AFTER = 3
+		private const val SUMMARY_EVERY_MS = 5 * 60 * 1000L
 
 		/** Which of BMW's car apps are on the phone, and their versions, e.g. "MyBMW 5.9.3" */
 		fun carAppVersions(context: Context): List<String> {
@@ -66,6 +69,19 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 	private var minuteStart = 0L
 	private var minuteLines = 0
 	private var quietLogged = false
+	// one start of MyBMW's link: whether it reached ATTACHED, and whether it went on to WORKING
+	private var cycleAttached = false
+	private var cycleWorked = false
+	private var runStartedAt = 0L
+	private var lastSummaryAt = 0L
+
+	/**
+	 * Starts in a row where MyBMW's link got to ATTACHED but never to WORKING: the car did the handshake and then
+	 * didn't answer MyBMW's own sign-in, so MyBMW gave up. While this keeps happening, the log only gets a summary.
+	 */
+	@Volatile var failedRun = 0
+		private set
+	val quiet: Boolean get() = failedRun >= QUIET_AFTER
 
 	/** Whether MyBMW has sent any report since i3D started listening */
 	@Volatile var heardAny = false
@@ -129,6 +145,12 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 				holdExpiredLogged = false
 			}
 			workingSince = if (state == "WORKING") System.currentTimeMillis() else 0L
+			if (state == "ATTACHED") cycleAttached = true
+			if (state == "WORKING") {
+				if (quiet) ConnectionLog.change("MyBMW's link is working again, after $failedRun failed starts since ${clock(runStartedAt)}")
+				failedRun = 0
+				cycleWorked = true
+			}
 			val line = StringBuilder("MyBMW's link to the car: ${state ?: "no state"}")
 			if (state == "SESSION_INIT_BYTES_SEND") line.append(" (waiting for the car to answer)")
 			if (was != null) {
@@ -138,7 +160,10 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 			// how much the car sent back tells whether the link ever carried anything
 			line.append("; ${numbers.format(listener.bytesRead)} bytes from the car, ${numbers.format(listener.bytesWritten)} to it")
 			if (listener.watchdogRtt >= 0 && state == "WORKING") line.append(", ${listener.watchdogRtt} ms round trip")
-			log(line.toString())
+			// whether the car acknowledged what was sent, and how much it said it could take
+			if (state == "DETACHED") line.append("; ${numbers.format(listener.remainingAckBytes)} not acknowledged, car's buffer ${numbers.format(listener.huBufsize.toLong())}")
+			if (!quiet) log(line.toString())
+			if (state == "DETACHED") endOfStart()
 			changed = true
 		}
 		if (transport != null && transport != lastTransport) {
@@ -148,6 +173,28 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 		}
 		if (changed) onChange()
 	}
+
+	/** MyBMW's link has gone: count it if it never worked, and say so in the log and on the phone */
+	private fun endOfStart() {
+		val failed = cycleAttached && !cycleWorked
+		cycleAttached = false
+		cycleWorked = false
+		if (!failed) return
+		failedRun += 1
+		val now = System.currentTimeMillis()
+		if (failedRun == 1) runStartedAt = now
+		if (failedRun == QUIET_AFTER) {
+			lastSummaryAt = now
+			ConnectionLog.problem("The car isn't answering MyBMW ($failedRun tries in a row). Restart the car's screen: hold the volume knob for 30 to 60 seconds until it goes blank, then let it start again.")
+			ConnectionLog.change("MyBMW's link keeps failing the same way, so from now on the log sums it up every 5 minutes")
+		} else if (failedRun > QUIET_AFTER && now - lastSummaryAt >= SUMMARY_EVERY_MS) {
+			lastSummaryAt = now
+			ConnectionLog.change("MyBMW's link has failed $failedRun times in a row since ${clock(runStartedAt)}: the car does the handshake, then never answers MyBMW's sign-in " +
+				"(${numbers.format(listener.remainingAckBytes)} bytes not acknowledged, car's buffer ${numbers.format(listener.huBufsize.toLong())})")
+		}
+	}
+
+	private fun clock(wall: Long) = java.text.SimpleDateFormat("HH:mm", Locale.UK).format(java.util.Date(wall))
 
 	private fun log(message: String) {
 		val now = SystemClock.uptimeMillis()

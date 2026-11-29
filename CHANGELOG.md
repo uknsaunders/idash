@@ -3,6 +3,11 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 29 November 2026, a shorter log when the car is stuck
+
+- **What the 18:24 log showed:** for 15 minutes MyBMW's link reached ATTACHED and never WORKING. The car did the handshake, then didn't even acknowledge MyBMW's sign-in, and MyBMW gave up after 10 seconds, about every 19 seconds. Each try wrote 8 to 10 lines, so 15 minutes of it pushed the earlier, useful lines out of the log.
+- **Now:** after three failed starts in a row, the phone shows what to try (restart the car's screen by holding the volume knob for 30 to 60 seconds until it goes blank), and the log sums the failures up every 5 minutes instead of writing each one. It notes when MyBMW's link works again and after how many tries. Each time the link drops, the log also says how many bytes the car never acknowledged and what buffer size the car gave, to show whether the car stopped reading altogether.
+
 ## 29 November 2026, ATTACHED isn't working after all
 
 - **The 18:09 log had a good start in it:** MyBMW's link went on to WORKING and carried 30 KB each way. In the failed ones it stops at ATTACHED and the car never answers. So i3D waits for WORKING again, as in build 78.
