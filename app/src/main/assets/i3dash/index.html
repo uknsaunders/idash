@@ -1301,7 +1301,7 @@ function render(){
 let map=null,flat=null,flatRoute=null,pos=null,heading=0,route=null,spoken={};
 const DEFAULT=[-2.035,49.195];
 function mapMsg(t){const m=$('#mapmsg');m.textContent=t;m.hidden=!t}
-function diag(t){if(_c.get('diag')===t)return;_c.set('diag',t);$('#diag').textContent=t;log('map: '+t)}
+function diag(t){if(_c.get('diag')===t)return;_c.set('diag',t);$('#diag').textContent=t;log(t?'map: '+t:'map ready')}
 function webglOk(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 /* The map has a light style for daylight and a dark one for night, chosen from where the sun is.
    A dark map can't be read on the car's screen in sunshine. */
@@ -1530,8 +1530,11 @@ function drawLanes(cur,dn){
 function navUpdate(){
   if(!route||!pos)return;
   const pr=project(pos);route.idx=pr.i;
-  // off the route for a few seconds while driving: a new route from here
-  if(pr.d>50&&(moving()||pr.d>150)){
+  // at the destination itself, even off the line (a car park beside the road): that's arriving, not a wrong turn
+  const toDest=hav(pos,route.dest);
+  if(toDest<40&&route.along>route.total*0.5){if(!spoken.arr){spoken.arr=1;arrived()}return}
+  // off the route for a few seconds while driving: a new route from here (but not in the last stretch to the door)
+  if(pr.d>50&&toDest>80&&(moving()||pr.d>150)){
     if(++route.off>=3&&Date.now()-lastReroute>12000){route.off=0;lastReroute=Date.now();log('off route by '+Math.round(pr.d)+' m');
       if(Date.now()-lastRerouteSaid>60000){lastRerouteSaid=Date.now();N.speak('Rerouting')}
       $('#turnI').textContent='Finding a new route…';routeTo(route.dest[1],route.dest[0],'reroute');return}
@@ -1562,6 +1565,7 @@ function navUpdate(){
 // at the destination: a short summary of the trip, then the route ends
 function arrived(){
   const name=route.name||'',t=trip||{};
+  log('arrived'+(name?' at '+name:''));
   $('#turnD').textContent='Arrived';$('#turnI').textContent=name;$('#lanes').hidden=true;
   if(!spoken.arrSaid)N.speak(name?'You have arrived at '+name:'You have arrived');
   // the distance the journey counter saw, unless it was reset on the way (then the planned distance)
