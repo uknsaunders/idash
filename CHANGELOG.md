@@ -3,6 +3,11 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 29 November 2026, what MyBMW's link reports showed
+
+- **The 16:41 log settled it:** with i3D not touching the link at all, MyBMW 6.11.3 brought its link up (handshake, then ATTACHED), sent the car about 6 KB, got nothing back, and dropped the link 10 seconds later, every 19 seconds. So the failed starts are between MyBMW and the car, not i3D.
+- **ATTACHED counts as up:** this MyBMW never says WORKING, so i3D no longer holds off for 20 seconds when the link says ATTACHED.
+
 ## 29 November 2026, buttons, Messages, Music, Journey and Settings
 
 - **Navigate is big buttons:** three across and two down, each with its own coloured icon (Home, Work, saved places, Speak, Type, chargers in green, toilets, recent places), turning the knob scrolls for more. It still starts on Home.
