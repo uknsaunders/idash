@@ -80,13 +80,13 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 	val fresh: Boolean get() = heardAny && SystemClock.uptimeMillis() - lastHeard < FRESH_MS
 	/** MyBMW's latest state for its link, if it has reported lately */
 	val state: String? get() = if (fresh) lastState else null
-	val working: Boolean get() = fresh && (lastState == "WORKING" || lastState == "ATTACHED")
+	val working: Boolean get() = fresh && lastState == "WORKING"
 	/** MyBMW says the link is there, but not working yet */
 	val starting: Boolean get() = fresh && isStarting(lastState)
 
-	// MyBMW 6.11 goes INITIAL, SESSION_INIT_BYTES_SEND, GOT_HANDSHAKE, SELECT_PROTOCOL, then ATTACHED (older ones said
-	// WORKING), so ATTACHED counts as up: holding off then only delayed i3D
-	private fun isStarting(state: String?) = state != null && state !in setOf("WORKING", "ATTACHED", "DETACHED", "UNKNOWN")
+	// MyBMW 6.11 goes INITIAL, SESSION_INIT_BYTES_SEND, GOT_HANDSHAKE, SELECT_PROTOCOL, ATTACHED, then WORKING once the
+	// car has accepted MyBMW's own sign-in. A link that stops at ATTACHED never gets an answer from the car.
+	private fun isStarting(state: String?) = state != null && state !in setOf("WORKING", "DETACHED", "UNKNOWN")
 
 	/** Hold off signing in: the link says it is still starting, and hasn't been saying so for too long */
 	val holdOff: Boolean get() {
@@ -128,7 +128,7 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 				startingSince = now
 				holdExpiredLogged = false
 			}
-			workingSince = if (state == "WORKING" || state == "ATTACHED") System.currentTimeMillis() else 0L
+			workingSince = if (state == "WORKING") System.currentTimeMillis() else 0L
 			val line = StringBuilder("MyBMW's link to the car: ${state ?: "no state"}")
 			if (state == "SESSION_INIT_BYTES_SEND") line.append(" (waiting for the car to answer)")
 			if (was != null) {

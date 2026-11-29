@@ -3,6 +3,10 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 29 November 2026, ATTACHED isn't working after all
+
+- **The 18:09 log had a good start in it:** MyBMW's link went on to WORKING and carried 30 KB each way. In the failed ones it stops at ATTACHED and the car never answers. So i3D waits for WORKING again, as in build 78.
+
 ## 29 November 2026, what MyBMW's link reports showed
 
 - **The 16:41 log settled it:** with i3D not touching the link at all, MyBMW 6.11.3 brought its link up (handshake, then ATTACHED), sent the car about 6 KB, got nothing back, and dropped the link 10 seconds later, every 19 seconds. So the failed starts are between MyBMW and the car, not i3D.
