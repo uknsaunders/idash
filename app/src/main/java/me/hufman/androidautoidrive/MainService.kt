@@ -641,9 +641,11 @@ class MainService: Service() {
 			@Suppress("DEPRECATION")
 			packageManager.queryIntentServices(intentService, 0)
 		}
+		// i3D: MyBMW 6.11 announces the car as "BMW" in capitals, and only i3D's own check says "bmw". Compared
+		// exactly, a start announced by MyBMW only read the car's details and never put i3D on the car screen.
+		val brand = iDriveConnectionReceiver.brand?.lowercase(Locale.ROOT)
 		results.forEach { resolveInfo ->
-			if (iDriveConnectionReceiver.brand == "bmw" ||
-					iDriveConnectionReceiver.brand == "mini" ||
+			if (brand == "bmw" || brand == "mini" ||
 					resolveInfo.serviceInfo.name in j29Services) {
 				startModuleService(resolveInfo.serviceInfo.name)
 			}

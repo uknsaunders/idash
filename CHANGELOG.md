@@ -3,6 +3,10 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 5 December 2026, i3D on the screen when MyBMW announces the car
+
+- **What the 5 December log showed:** MyBMW's link worked for 11 minutes and i3D read the car's details, but i3D never started on the car screen. MyBMW 6.11 names the brand "BMW" in capitals, and the check that starts the car apps compared it exactly with "bmw". So whenever MyBMW announced the car before i3D's own check, only the car's details were read. Upstream AAIdrive has the same check. The brand is now compared ignoring case.
+
 ## 29 November 2026, a shorter log when the car is stuck
 
 - **What the 18:24 log showed:** for 15 minutes MyBMW's link reached ATTACHED and never WORKING. The car did the handshake, then didn't even acknowledge MyBMW's sign-in, and MyBMW gave up after 10 seconds, about every 19 seconds. Each try wrote 8 to 10 lines, so 15 minutes of it pushed the earlier, useful lines out of the log.
