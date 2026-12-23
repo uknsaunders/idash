@@ -70,6 +70,7 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 	private var minuteLines = 0
 	private var quietLogged = false
 	// one start of MyBMW's link: whether it reached ATTACHED, and whether it went on to WORKING
+	private var cycleStarted = false
 	private var cycleAttached = false
 	private var cycleWorked = false
 	private var runStartedAt = 0L
@@ -145,6 +146,7 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 				holdExpiredLogged = false
 			}
 			workingSince = if (state == "WORKING") System.currentTimeMillis() else 0L
+			if (state == "SESSION_INIT_BYTES_SEND") cycleStarted = true
 			if (state == "ATTACHED") cycleAttached = true
 			if (state == "WORKING") {
 				if (quiet) ConnectionLog.change("MyBMW's link is working again, after $failedRun failed starts since ${clock(runStartedAt)}")
@@ -163,7 +165,7 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 			// whether the car acknowledged what was sent, and how much it said it could take
 			if (state == "DETACHED") line.append("; ${numbers.format(listener.remainingAckBytes)} not acknowledged, car's buffer ${numbers.format(listener.huBufsize.toLong())}")
 			if (!quiet) log(line.toString())
-			if (state == "DETACHED") endOfStart()
+			if (state == "DETACHED" || state == "UNKNOWN") endOfStart()
 			changed = true
 		}
 		if (transport != null && transport != lastTransport) {
@@ -176,7 +178,10 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 
 	/** MyBMW's link has gone: count it if it never worked, and say so in the log and on the phone */
 	private fun endOfStart() {
-		val failed = cycleAttached && !cycleWorked
+		// a start that got no answer at all counts too: on 3 December those filled the whole log
+		val answered = cycleAttached
+		val failed = (cycleStarted || cycleAttached) && !cycleWorked
+		cycleStarted = false
 		cycleAttached = false
 		cycleWorked = false
 		if (!failed) return
@@ -189,8 +194,8 @@ class MyBmwLink(context: Context, private val onChange: () -> Unit) {
 			ConnectionLog.change("MyBMW's link keeps failing the same way, so from now on the log sums it up every 5 minutes")
 		} else if (failedRun > QUIET_AFTER && now - lastSummaryAt >= SUMMARY_EVERY_MS) {
 			lastSummaryAt = now
-			ConnectionLog.change("MyBMW's link has failed $failedRun times in a row since ${clock(runStartedAt)}: the car does the handshake, then never answers MyBMW's sign-in " +
-				"(${numbers.format(listener.remainingAckBytes)} bytes not acknowledged, car's buffer ${numbers.format(listener.huBufsize.toLong())})")
+			ConnectionLog.change("MyBMW's link has failed $failedRun times in a row since ${clock(runStartedAt)}: " +
+				if (answered) "the car does the handshake, then never answers MyBMW's sign-in" else "the car doesn't answer MyBMW at all")
 		}
 	}
 

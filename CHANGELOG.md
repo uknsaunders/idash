@@ -3,6 +3,30 @@
 Newest first. The app is built automatically and published as `i3-dash.apk` on the
 [`i3dash-latest` release](https://github.com/uknsaunders/idash/releases/tag/i3dash-latest), so the date below is when each change was made.
 
+## 23 December 2026, a review: clearer screens and a dozen fixes
+
+Screens
+- **One style everywhere:** Navigate, Call, Music, Phone apps and Settings all use the same big buttons, and each kind of thing keeps one colour on every screen. Home has the same coloured icons.
+- **Easier to read:** the greys are stronger and small text is larger. Panels are solid instead of a blur of the car behind them.
+- **The top line says where you are and what the knob does now** ("Music › Radio, 2 of 10"), instead of repeating the title and telling you to press for options that are already open.
+- **Radio and Podcasts:** the way back is a small button beside the heading, not a tile on a row of its own, so two rows of stations fit.
+- **Call:** missed callers, favourites and recent people are one press away. It starts on Speak a name, so a double press can't ring anyone.
+- **Alerts:** opens straight onto your messages, with who, what and when. **Car checks** has a tick or a warning for each reading.
+- "Listening" and "Loading" can be cancelled.
+
+Fixes
+- **Range on Home was wrong:** the car sends miles, and Home converted them again (86 miles showed as 53). It now matches the Car page.
+- **Car average** showed kWh/100 km beside miles. It now shows mi/kWh.
+- **Tyres:** the i3's rear tyres run at a higher pressure than the front, which counted as "uneven". Left is now compared with right. A cold battery is no longer a warning.
+- **A message you'd cleared on the phone popped up again as new**, and yesterday's messages counted on the Alerts badge.
+- **The first spoken direction could be lost** when it came straight after "Navigating to...".
+- **Slow lookups were thrown away after 20 seconds.** They now get up to 100.
+- **Car warnings** were lost if a list was open, and hidden behind Home.
+- **The 6-hour cut-off:** without the Nearby devices permission, i3D's service ran as a type Android stops after 6 hours a day. It no longer does.
+- **Connection log:** starts where the car doesn't answer MyBMW at all are now summed up too. On 3 December they filled the log.
+- Contacts are read every 5 minutes instead of every 15 seconds, and the map isn't redrawn while it's covered.
+- The simulator tests are now kept in tools/simulator/tests.
+
 ## 5 December 2026, i3D on the screen when MyBMW announces the car
 
 - **What the 5 December log showed:** MyBMW's link worked for 11 minutes and i3D read the car's details, but i3D never started on the car screen. MyBMW 6.11 names the brand "BMW" in capitals, and the check that starts the car apps compared it exactly with "bmw". So whenever MyBMW announced the car before i3D's own check, only the car's details were read. Upstream AAIdrive has the same check. The brand is now compared ignoring case.

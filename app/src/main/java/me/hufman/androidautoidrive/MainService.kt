@@ -367,12 +367,10 @@ class MainService: Service() {
 
 	fun startForegroundService(id: Int, notification: Notification) {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-			// "Connected device" has no time limit, so it's used on its own whenever it's allowed.
-			// "Data sync" is only the fallback: from Android 15 it may run for 6 hours a day, and adding it
-			// alongside meant the always-on service was stopped with a crash after 6 hours.
-			val bluetoothOk = PermissionChecker.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_CONNECT) == PermissionChecker.PERMISSION_GRANTED
-			val flags = if (bluetoothOk) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
-					else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+			// "Connected device" has no time limit. Android allows it to an app that holds CHANGE_NETWORK_STATE, which
+			// is given at install. i3D used to need the Nearby devices permission for it, and without that fell back to
+			// "data sync", which may only run for 6 hours a day: the logs of 30 November and 6 December show it cut off.
+			val flags = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
 			// i3D listens for spoken places and names. Since Android 14 an app in the background only hears the
 			// microphone if its service says so, and Android only allows that when the service starts while the
 			// app is open on the phone. So it's asked for every time, and left out when Android says no.

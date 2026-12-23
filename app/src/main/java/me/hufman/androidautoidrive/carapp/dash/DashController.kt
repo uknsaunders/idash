@@ -1107,16 +1107,34 @@ class DashController(val context: Context,
 		}
 	}
 
+	/** Words asked for while the phone's voice is still starting up, said once it is ready (main thread only) */
+	private val waitingToSay = ArrayDeque<String>()
+
 	private fun speak(text: String) {
 		handler.post {
-			val engine = tts ?: TextToSpeech(context) { status ->
-				ttsReady = status == TextToSpeech.SUCCESS
-				if (ttsReady) {
-					tts?.language = Locale.UK
-					tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "i3dash")
+			val engine = tts
+			if (engine != null && ttsReady) {
+				engine.speak(text, TextToSpeech.QUEUE_ADD, null, "i3dash")
+				return@post
+			}
+			// the first direction used to be lost when it came straight after "Navigating to ..."
+			waitingToSay.addLast(text)
+			while (waitingToSay.size > 4) waitingToSay.removeFirst()
+			if (engine == null) {
+				tts = TextToSpeech(context) { status ->
+					handler.post {
+						ttsReady = status == TextToSpeech.SUCCESS
+						if (ttsReady) {
+							tts?.language = Locale.UK
+							while (waitingToSay.isNotEmpty()) tts?.speak(waitingToSay.removeFirst(), TextToSpeech.QUEUE_ADD, null, "i3dash")
+						} else {
+							me.hufman.androidautoidrive.ConnectionLog.problem("The phone's voice didn't start, so directions can't be spoken")
+							waitingToSay.clear()
+							tts = null      // try again next time
+						}
+					}
 				}
-			}.also { tts = it }
-			if (ttsReady) engine.speak(text, TextToSpeech.QUEUE_ADD, null, "i3dash")
+			}
 		}
 	}
 
@@ -1152,7 +1170,7 @@ class DashController(val context: Context,
 				json.put("places", places(DashStore.places(context).take(8)))
 				json.put("recents", places(DashStore.recents(context).take(5)))
 				json.put("contacts", contacts(true, 12))
-				json.put("everyone", contacts(false, 250))
+				json.put("everyone", everyone())
 				json.put("recentCalls", recentCalls())
 				json.put("canSeeContacts", hasPermission(android.Manifest.permission.READ_CONTACTS))
 				json.put("canCall", hasPermission(android.Manifest.permission.CALL_PHONE))
@@ -1318,6 +1336,19 @@ class DashController(val context: Context,
 		/** Plays a remembered YouTube video. Returns sent, moving or nocar */
 		@JavascriptInterface
 		fun video(id: String, list: String): String = playVideo(id, list)
+	}
+
+	/** All contacts, read again at most every 5 minutes: the page asks every 15 seconds, and waits for the answer */
+	private var everyoneAt = 0L
+	private var everyoneList = org.json.JSONArray()
+	@Synchronized
+	private fun everyone(): org.json.JSONArray {
+		val now = SystemClock.elapsedRealtime()
+		if (everyoneList.length() == 0 || now - everyoneAt > 5 * 60 * 1000L) {
+			everyoneList = contacts(false, 250)
+			everyoneAt = now
+		}
+		return everyoneList
 	}
 
 	/** The last people spoken to, newest first, from the phone's call list */

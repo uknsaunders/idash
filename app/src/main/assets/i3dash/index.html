@@ -19,21 +19,21 @@
 :root{--safe-top:46px;--safe-left:40px;--safe-right:84px;--safe-bottom:6px}
 :root{
   /* night: near-black with BMW blue. --accent fills the chosen item, --hi is blue text, --car tints the car row */
-  --bg:#060a12; --bg2:#122036; --panel:#111c2c; --panel2:#17253a; --line:#24364f; --ink:#eaf2ff; --muted:#8ea3bd; --soft:#b4c4d8;
+  --bg:#060a12; --bg2:#122036; --panel:#111c2c; --panel2:#17253a; --line:#24364f; --ink:#eaf2ff; --muted:#a9bbd2; --soft:#c6d4e6;
   --accent:#0f4fa8; --accent2:#2a7de1; --accent-ink:#ffffff; --hi:#5fb4ff; --car:#5fb4ff; --edge:#7cc0ff;
   --good:#2fd49a; --warn:#f2a73b; --bad:#ff6b6b;
-  --veil1:rgba(24,33,44,.55); --veil2:rgba(10,14,19,.8); --glass:rgba(17,24,33,.62); --glassline:rgba(255,255,255,.08);
-  --tint:rgba(255,255,255,.06); --tagbg:rgba(10,14,19,.75); --glow:#243245; --callbg:rgba(10,14,19,.74); --track:rgba(255,255,255,.12);
+  --glass:rgba(13,21,33,.94); --glassline:rgba(255,255,255,.08);
+  --tint:rgba(255,255,255,.06); --tagbg:rgba(10,14,19,.75); --glow:#243245; --callbg:#0b1422; --track:rgba(255,255,255,.12);
   --lift:0 0 0 rgba(0,0,0,0); --chosen:0 6px 22px rgba(28,105,212,.5),inset 0 0 0 1px rgba(255,255,255,.14);
   --f-d:"Inter",system-ui,sans-serif; --f-b:"Inter",system-ui,sans-serif;
 }
 /* day: light silver and white with dark text, so it reads in sunshine */
 body.daymap{
-  --bg:#e6ebf1; --bg2:#f8f9fb; --panel:#ffffff; --panel2:#ffffff; --line:#d5dde7; --ink:#0d1b2a; --muted:#5d6b7a; --soft:#2f3f55;
+  --bg:#e6ebf1; --bg2:#f8f9fb; --panel:#ffffff; --panel2:#ffffff; --line:#d5dde7; --ink:#0d1b2a; --muted:#46546a; --soft:#26364b;
   --accent:#0f4fa8; --accent2:#2a7de1; --accent-ink:#ffffff; --hi:#1c69d4; --car:#1c69d4; --edge:#4fa8ff;
   --good:#0b8a5c; --warn:#a85f00; --bad:#d32f2f;
-  --veil1:rgba(255,255,255,.9); --veil2:rgba(236,240,245,.97); --glass:rgba(255,255,255,.86); --glassline:rgba(0,0,0,.14);
-  --tint:rgba(16,50,100,.08); --tagbg:rgba(255,255,255,.88); --glow:#ffffff; --callbg:rgba(244,247,250,.92); --track:rgba(0,0,0,.14);
+  --glass:rgba(255,255,255,.96); --glassline:rgba(0,0,0,.14);
+  --tint:rgba(16,50,100,.08); --tagbg:rgba(255,255,255,.88); --glow:#ffffff; --callbg:#f4f7fa; --track:rgba(0,0,0,.14);
   --lift:0 2px 10px rgba(10,30,60,.08); --chosen:0 6px 20px rgba(28,105,212,.38),inset 0 0 0 1px rgba(255,255,255,.18);
 }
 [hidden]{display:none!important}
@@ -42,14 +42,14 @@ html,body{margin:0;height:100%;color:var(--ink);font-family:var(--f-b);overflow:
 body{background:radial-gradient(120% 140% at 15% 0%,var(--bg2) 0%,var(--bg) 70%)}
 *{box-sizing:border-box}
 .num{font-family:var(--f-d);font-variant-numeric:tabular-nums}
-.lbl{font:600 16px var(--f-b);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.lbl{font:600 17px var(--f-b);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 #app{display:grid;grid-template-rows:60px 1fr;height:100vh;width:100vw;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)}
 header{display:flex;align-items:flex-end;gap:14px;padding:0 6px 6px;border-bottom:none;background:linear-gradient(90deg,var(--accent2) 0 130px,var(--line) 130px) bottom/100% 2px no-repeat}
 .wm{font:700 22px var(--f-d);color:var(--hi);letter-spacing:.01em;margin-right:4px}.wm b{color:var(--ink);font-weight:500}
 .brand{display:flex;align-items:center;gap:8px;font:700 18px var(--f-d)}
 .brand i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .tabs{display:flex;align-items:baseline;gap:16px;padding-bottom:4px;min-width:0}
-.tabs b{font:700 27px var(--f-d);white-space:nowrap}
+.tabs b{font:700 27px var(--f-d);white-space:nowrap}.tabs em{font:600 25px var(--f-d);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:480px;margin-left:-6px}
 .tabs span{font:500 20px var(--f-b);color:var(--muted);white-space:nowrap}
 .tabs span i{font-style:normal;color:var(--hi);font-weight:600}
 .sp{flex:1}
@@ -77,29 +77,29 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .pbar .f{position:absolute;top:0;bottom:0}
 .pbar .z{position:absolute;left:37.5%;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.45}
 .jv{gap:8px}.jtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.jt{text-align:center;font:700 19px var(--f-d);padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--panel)}
+.jt{text-align:center;font:700 20px var(--f-d);padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--panel)}
 .jt.on{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--accent-ink);border-color:var(--edge)}
 .jb{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .jg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:7px;flex:1}
 .js{border-radius:12px;background:var(--panel);border:1px solid var(--line);padding:6px 12px;display:flex;flex-direction:column;justify-content:center}
-.js .v{font:700 34px var(--f-d);line-height:1.1}.js .v small{font-size:17px;color:var(--muted);margin-left:2px}.js .k{font:500 16px var(--f-b);color:var(--muted)}
-.jk{font:500 16px var(--f-b);color:var(--muted)}
-.jc{width:100%;flex:1;min-height:0}.jc .bv{font:600 12px var(--f-b);fill:var(--soft);text-anchor:middle}.jc .bd{font:600 13px var(--f-b);fill:var(--muted);text-anchor:middle}.jc .ba{font:600 13px var(--f-b);fill:var(--muted);text-anchor:end}
+.js .v{font:700 38px var(--f-d);line-height:1.1}.js .v small{font-size:19px;color:var(--muted);margin-left:2px}.js .k{font:500 19px var(--f-b);color:var(--muted)}
+.jk{font:500 18px var(--f-b);color:var(--muted)}
+.jc{width:100%;flex:1;min-height:0}.jc .bv{font:700 15px var(--f-b);fill:#fff;text-anchor:middle}.jc .bd{font:600 16px var(--f-b);fill:var(--muted);text-anchor:middle}
 .jr{display:flex;justify-content:space-between;align-items:center;border-radius:10px;background:var(--panel);border:1px solid var(--line);padding:6px 12px}
-.jr b{display:block;font:600 19px var(--f-b)}.jr span{font:500 16px var(--f-b);color:var(--muted)}.jr .v{font:700 26px var(--f-d)}.jr .v small{font-size:15px;color:var(--muted)}
+.jr b{display:block;font:600 21px var(--f-b)}.jr span{font:500 18px var(--f-b);color:var(--muted)}.jr .v{font:700 26px var(--f-d)}.jr .v small{font-size:18px;color:var(--muted)}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.pscale{display:flex;justify-content:space-between;font-size:16px;color:var(--muted);margin-top:2px}
+.pscale{display:flex;justify-content:space-between;font-size:18px;color:var(--muted);margin-top:2px}
 .m{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:7px;box-shadow:var(--lift);padding:4px 10px;min-width:0}
 .m .k{font:600 18px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m .v{font:600 32px var(--f-d);line-height:1.1;white-space:nowrap}
 .m .v small{font:500 17px var(--f-b);color:var(--muted);margin-left:2px}
-.frost{position:absolute;inset:0;padding:16px 20px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,var(--veil1),var(--veil2));backdrop-filter:blur(7px)}
+.frost{position:absolute;inset:0;padding:16px 20px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,var(--bg2),var(--bg));}
 .frost h2{margin:0;font:600 30px var(--f-d)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:7px 16px;margin:0;font-size:23px}
 .kv dt{color:var(--soft)}.kv dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
-.np{position:absolute;right:12px;top:12px;width:min(56%,420px);display:flex;align-items:center;gap:9px;padding:5px 10px 5px 5px;border-radius:10px;background:var(--glass);border:1px solid var(--glassline);backdrop-filter:blur(8px);z-index:3}
+.np{position:absolute;right:12px;top:12px;width:min(56%,420px);display:flex;align-items:center;gap:9px;padding:5px 10px 5px 5px;border-radius:10px;background:var(--glass);border:1px solid var(--glassline);z-index:3}
 .np img{width:44px;height:44px;border-radius:6px;object-fit:cover;flex:none;background:var(--panel2)}
-.np .t{font:600 20px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.np .a{font:500 16px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .t{font:600 20px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.np .a{font:500 18px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np .x{min-width:0;flex:1}.np .st{font:600 18px var(--f-d);color:var(--muted)}
 .mus{display:flex;gap:16px;align-items:center;margin-top:4px}
 .mus img{width:180px;height:180px;border-radius:12px;object-fit:cover;flex:none;background:var(--panel2);box-shadow:0 6px 24px rgba(0,0,0,.45)}
@@ -108,7 +108,7 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .src i{width:8px;height:8px;border-radius:50%;background:var(--good)}.src i.p{background:var(--muted)}
 .prog{height:5px;border-radius:3px;background:var(--track);overflow:hidden}.prog b{display:block;height:100%;background:var(--ink)}
 .times{display:flex;justify-content:space-between;font:500 17px var(--f-d);color:var(--muted);margin-top:3px}
-.hint{margin-top:auto;color:var(--muted);font-size:17px}
+.hint{margin-top:auto;color:var(--muted);font-size:18px}
 .nav{position:relative;min-width:0;overflow:hidden;background:var(--panel)}
 #map{position:absolute;inset:0}
 /* the next turn and the now-playing strip share the top of the map without touching */
@@ -126,14 +126,14 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .arrive{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:16px 26px 18px;min-width:min(560px,92%);box-shadow:0 10px 40px rgba(0,0,0,.45)}
 .arrive .ah{font:700 32px var(--f-d);line-height:1.1}.arrive .ah small{display:block;font:600 20px var(--f-b);color:var(--muted);margin-top:3px}
 .arrive .ar{display:flex;gap:26px;margin-top:14px}.arrive .ar b{display:block;font:600 30px var(--f-d);line-height:1.05}
-.arrive .hint{margin-top:12px;font:500 16px var(--f-b);color:var(--muted)}
+.arrive .hint{margin-top:12px;font:500 18px var(--f-b);color:var(--muted)}
 .eta{position:absolute;left:12px;bottom:12px;display:flex;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 14px}
 .eta b{display:block;font:600 30px var(--f-d);line-height:1.05}
 .puck{position:absolute;left:50%;top:75%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);display:grid;place-items:center;z-index:5}
 .puck i{width:26px;height:26px;border-radius:50%;background:#1660d0;display:grid;place-items:center}
 .puck svg{width:15px;height:15px;fill:#fff}
 .mapmsg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--muted);font-size:18px;text-align:center;max-width:70%}
-.call{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px 26px;background:var(--callbg);backdrop-filter:blur(14px);border:1px solid var(--glassline);border-radius:12px}
+.call{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px 26px;background:var(--callbg);border:1px solid var(--glassline);border-radius:12px}
 .call .cn{font:700 46px var(--f-d);line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .call .cs{font:500 22px var(--f-b);color:var(--soft)}
 .call .cd{font:700 40px var(--f-d);color:var(--good);line-height:1}
@@ -144,68 +144,56 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .al-t{font:600 20px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al-x{font:500 16px var(--f-b);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu{position:absolute;top:0;left:0;bottom:0;width:50%;z-index:9;background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:2px solid var(--accent2);box-shadow:8px 0 24px rgba(0,0,0,.18);animation:slidein .18s ease-out;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
-.mt{display:flex;justify-content:space-between;align-items:baseline;font:700 23px var(--f-d);padding:0 8px 5px;border-bottom:1px solid var(--line);margin-bottom:2px}
-.mt small{font:500 16px var(--f-b);color:var(--muted)}
 .mi{height:46px;flex:none;border-radius:10px;padding:0 14px;transition:background .15s,box-shadow .15s;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 25px var(--f-b);background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line)}
 .mi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.mi small{font:500 17px var(--f-b);color:var(--muted);white-space:nowrap;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.mi small{font:500 19px var(--f-b);color:var(--muted);white-space:nowrap;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 .mi b{font:700 26px var(--f-d);color:var(--muted);flex:none}
 .mi.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink);box-shadow:var(--chosen);animation:pop .16s ease-out}
 @keyframes slidein{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:scale(.97)}to{transform:none}}.mi.on small,.mi.on b{color:var(--accent-ink)}
 .mi.dim{color:var(--muted);font-size:20px}
-.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc(50% - 4px);gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px}
+.btns{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:calc(50% - 5px);gap:10px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px}
 .btns::-webkit-scrollbar{display:none}
-.btn{border-radius:14px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--lift);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;text-align:center;min-width:0;min-height:0}
-.btn .bi{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--c,#1c69d4)}
-.btn .bi svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.btn .bt{font:700 23px var(--f-d);line-height:1.1;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.btn .bx{font:500 16px var(--f-b);color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border-radius:16px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--lift);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 8px;text-align:center;min-width:0;min-height:0;overflow:hidden}
+.ic{width:66px;height:66px;border-radius:20px;flex:none;display:grid;place-items:center;overflow:hidden;position:relative;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.ic svg,.card .ic svg{width:38px;height:38px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ic img.fv{object-fit:contain;background:#fff;padding:6%;box-sizing:border-box}
+.ic .in{font:800 34px var(--f-d)}
+.btn .bt{font:700 24px var(--f-d);line-height:1.1;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.btn .bx{font:500 18px var(--f-b);color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink);box-shadow:var(--chosen)}
-.btn.on .bx{color:var(--accent-ink)}.btn.on .bi{box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.btn.on .bx{color:var(--accent-ink)}.on>.ic{box-shadow:0 0 0 3px rgba(255,255,255,.9)}
 .btn.dim{opacity:.55}
-.cardbox{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
-.cardbox.tight .card{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:6px 14px;min-height:0}
-.cardbox.tight .card svg{width:36px;height:36px;flex:none}
-.cardbox.tight .card>div{min-width:0}
-.cardbox.tight .card .ct{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cardbox.tight .card .cx{font-size:16px;margin-top:1px}
+.rich{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:2px}.rich::-webkit-scrollbar{display:none}
+.rr{display:flex;align-items:center;gap:13px;flex:none;min-height:66px;border-radius:13px;padding:7px 14px 7px 9px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.rr.slim{min-height:46px;padding:3px 14px}
+.rr .ic{width:48px;height:48px;border-radius:14px}.rr .ic svg{width:28px;height:28px}.rr .ic .in{font-size:25px}
+.rr .rx{min-width:0;flex:1}.rr .rt{font:600 23px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .rs{font:500 18px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .rn{font:600 19px var(--f-d);color:var(--soft);white-space:nowrap;flex:none}
+.rr.warn{border-color:var(--warn)}
+.rr.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink);box-shadow:var(--chosen)}.rr.on .rs,.rr.on .rn{color:var(--accent-ink)}
+.thead{grid-column:1/-1;display:flex;align-items:center;gap:16px;min-height:40px}
+.tb{font:600 21px var(--f-b);border-radius:12px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:4px 18px 5px 12px;white-space:nowrap}
+.tb.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink)}
 .card.dim{opacity:.55}
 .card.dim svg{stroke:var(--muted)}
 /* the music screens: artwork tiles like a streaming app, and a full now-playing screen */
 .msc{position:absolute;inset:0;z-index:9;background:linear-gradient(180deg,var(--bg2),var(--bg));padding:8px 16px 10px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-.msc .mh{display:flex;align-items:baseline;justify-content:space-between;font:700 27px var(--f-d);padding:0 4px 2px}
-.msc .mh small{font:500 17px var(--f-b);color:var(--muted)}
-.tgrid{--art:118px;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--art) + 22px),1fr));gap:4px 8px;align-content:start;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.tgrid{--art:98px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;align-content:start;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .tgrid::-webkit-scrollbar,.erows::-webkit-scrollbar{display:none}
-/* the Music top level: compact chips with a picture on the left, like a streaming app's home */
-.tgrid.big{--art:100px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc(50% - 4px);gap:8px 10px;align-content:start}
-.tgrid.big .tile{min-height:0;overflow:hidden}
-.tgrid.big .tile{display:grid;grid-template-columns:var(--art) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:12px;row-gap:3px;align-items:center;padding:8px}
-.tgrid.big .tile .ta{grid-row:1/-1;margin:0}
-.tgrid.big .tile .tt{grid-row:2;grid-column:2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:21px}
-.tgrid.big .tile .ts{grid-row:3;grid-column:2;margin-top:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;align-content:start;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{display:flex;align-items:center;gap:12px;min-width:0;border-radius:11px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:6px 12px 6px 6px;height:76px;box-sizing:border-box}
-.chip .ca{width:60px;height:60px;flex:none;border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--g1,#2b5fb8),var(--g2,#123064))}
-.chip .ca svg{width:58%;height:58%;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.chip .ca .in{font:800 28px var(--f-d);color:#fff}
-.chip>div:last-child{min-width:0}.chip .tt{font:700 21px var(--f-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip .ts{font:500 15px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip.on{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink)}.chip.on .ts{color:var(--accent-ink)}
-.chip.dim{opacity:.5}
-.glabel{grid-column:1/-1;font:700 15px var(--f-b);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:6px 6px 0}
+.glabel{grid-column:1/-1;font:700 20px var(--f-d);color:var(--soft);padding:8px 6px 0}.thead .glabel{padding:0}
 .tile{border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:5px;min-width:0;border:2px solid transparent}
 .tile .ta{width:var(--art);height:var(--art);margin:0 auto;border-radius:10px;overflow:hidden;display:grid;place-items:center;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.35);background:linear-gradient(135deg,var(--g1,#2b5fb8),var(--g2,#123064))}
 .tile .ta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tgrid.cars{--art:200px}
+.tgrid.cars{--art:186px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tgrid.cars .tile .ta{height:calc(var(--art) * .6);background:linear-gradient(180deg,#f4f6f9,#dfe4ea)}
 .tgrid.cars .tile .ta img{object-fit:contain}
 .tile .ta img.fv{object-fit:contain;background:#fff;padding:8%;box-sizing:border-box}
 .tile .ta svg{width:46%;height:46%;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tile .ta .in{font:800 calc(var(--art) * .36) var(--f-d);color:#fff}
-.tile .tt{font:700 19px var(--f-d);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
-.tile .ts{font:500 15px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;margin-top:-3px}
+.tile .tt{font:700 20px var(--f-d);line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.tile .ts{text-align:center;font:500 17px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;margin-top:-3px}
 .tile.on{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink)}
 .tile.on .ts{color:var(--accent-ink)}
 .tile.dim{opacity:.5}
@@ -214,50 +202,45 @@ aside{position:relative;padding:8px 10px;display:flex;flex-direction:column;gap:
 .erow{display:flex;align-items:center;gap:14px;border-radius:10px;padding:5px 10px;border:2px solid transparent;flex:none}
 .erow img,.erow .ea{width:62px;height:62px;border-radius:8px;object-fit:cover;flex:none;background:var(--panel2);display:grid;place-items:center}
 .erow .ea svg{width:30px;height:30px;stroke:var(--hi);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.erow>div{min-width:0;flex:1}.erow .tt{font:600 22px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.erow .ts{font:500 16px var(--f-b);color:var(--muted)}
+.erow>div{min-width:0;flex:1}.erow .tt{font:600 22px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.erow .ts{font:500 18px var(--f-b);color:var(--muted)}
 .erow.on{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink)}.erow.on .ts{color:var(--accent-ink)}.erow.on .ea svg{stroke:var(--accent-ink)}
 .erow.dim{opacity:.55}
-.mini{display:flex;align-items:center;gap:12px;width:50%;border-radius:12px;padding:6px 12px;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));flex:none}
-.mini img{width:52px;height:52px;border-radius:7px;object-fit:cover;flex:none;background:var(--panel2)}
-.mini>div{min-width:0;flex:1}.mini .tt{font:700 20px var(--f-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .ts{font:500 15px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini .st{font:700 24px var(--f-d);color:var(--hi)}
-.mini.on{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink)}.mini.on .ts,.mini.on .st{color:var(--accent-ink)}
 .now{display:flex;gap:34px;align-items:center;flex:1;min-height:0;padding:4px 10px}
 .now .nart{width:340px;height:340px;flex:none;border-radius:16px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.5);background:linear-gradient(135deg,#2b5fb8,#123064);display:grid;place-items:center}
 .now .nart img{width:100%;height:100%;object-fit:cover}.now .nart svg{width:40%;height:40%;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .now .ni{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.now .ns{font:700 16px var(--f-b);letter-spacing:.09em;text-transform:uppercase;color:var(--hi)}
+.now .ns{font:700 18px var(--f-b);letter-spacing:.09em;text-transform:uppercase;color:var(--hi)}
 .now .nt{font:700 44px var(--f-d);line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .now .na{font:500 26px var(--f-b);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nb{display:flex;gap:18px;margin-top:14px}
 .nb .b{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px}
 .nb .c{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
 .nb .c svg{width:40px;height:40px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nb .l{font:600 15px var(--f-b);color:var(--muted);white-space:nowrap}
+.nb .l{font:600 18px var(--f-b);color:var(--muted);white-space:nowrap}
 .nb .b.on .c{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--edge)}.nb .b.on .c svg{stroke:var(--accent-ink)}.nb .b.on .l{color:var(--ink)}
-.toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:10;font:600 22px var(--f-b);background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:8px 18px;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:13;font:600 22px var(--f-b);background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:8px 18px;white-space:nowrap}
 /* the home screen: one card for each part of the app */
 .home{position:absolute;inset:0;z-index:11;background:radial-gradient(120% 140% at 15% 0%,var(--bg2) 0%,var(--bg) 70%);display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;grid-template-rows:repeat(2,1fr);gap:12px;padding:12px 4px 8px}
 .home .tall{grid-row:1/3}
 .card{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:var(--lift);padding:14px 18px;transition:background .18s,box-shadow .18s,transform .18s;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .card svg{width:44px;height:44px;stroke:var(--hi);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .card .ct{font:600 29px var(--f-d);line-height:1.1}
-.card .cx{font:500 19px var(--f-b);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.card .cx{font:500 19px/1.2 var(--f-b);color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:3px}
 .card.car svg{stroke:var(--car)}
 .card.on{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:var(--edge);color:var(--accent-ink);box-shadow:var(--chosen);transform:translateY(-2px)}
 /* your car, as the first home card */
 .card.carc{padding:14px 16px}
-.carc .cl{font:600 13px var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.carc .cl{font:600 17px var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .carc .cs{font:500 64px var(--f-d);line-height:1;letter-spacing:-.02em}.carc .cs small{font-size:26px;color:var(--muted);margin-left:2px}
 .carc img{position:absolute;left:3%;width:94%;top:31%}
 .carc .cbar{height:7px;border-radius:4px;background:var(--track);overflow:hidden}.carc .cbar b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1c69d4,#5fb4ff)}
-.carc .crow{display:flex;justify-content:space-between;font:500 17px var(--f-b);color:var(--muted);margin-top:8px}.carc .crow b{color:var(--ink);font-weight:600}
+.carc .crow{display:flex;justify-content:space-between;font:500 19px var(--f-b);color:var(--muted);margin-top:8px}.carc .crow b{color:var(--ink);font-weight:600}
 .card.on.carc .cl,.card.on.carc .cs small,.card.on.carc .crow,.card.on.carc .crow b{color:var(--accent-ink)}
 /* Navigate: the next turn while a route is running */
 .navc .nt{display:flex;align-items:center;gap:10px;margin-top:6px}.navc .nt svg{width:50px;height:50px;stroke-width:2.4}
 .navc .nd{font:700 34px var(--f-d);line-height:1}.navc .nx{font:500 18px var(--f-b);line-height:1.25;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card .cart{width:58px;height:58px;border-radius:9px;object-fit:cover;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.card.on svg{stroke:var(--accent-ink)}.card.on .cx{color:var(--accent-ink)}
+.card .ic{width:58px;height:58px;border-radius:17px}.card .ic svg{width:34px;height:34px}
+.card.on svg{stroke:#fff}.card.on .cx{color:var(--accent-ink)}
 .card .cb{position:absolute;top:14px;right:16px;font:700 18px var(--f-d);background:var(--accent2);color:#fff;border-radius:14px;padding:1px 11px}
 .hometitle{font:600 21px var(--f-b);color:var(--muted);padding-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hometitle b{color:var(--ink);font-weight:700}
@@ -297,7 +280,7 @@ body.daymap .maplibregl-ctrl-attrib{background:rgba(255,255,255,.7)!important;co
         <div class="pscale"><span>regen</span><span id="pwTxt">--</span><span>drive</span></div></div>
       <div class="g3">
         <div class="m"><div class="k">Car range</div><div class="v" id="rCar">--</div></div>
-        <div class="m"><div class="k">Journey rate</div><div class="v" id="rJ">--</div></div>
+        <div class="m"><div class="k">At this pace</div><div class="v" id="rJ">--</div></div>
         <div class="m"><div class="k">Eco Pro +</div><div class="v" id="rEco">--</div></div>
         <div class="m"><div class="k">Journey</div><div class="v" id="jDist">--</div></div>
         <div class="m"><div class="k">Efficiency</div><div class="v" id="jEff">--</div></div>
@@ -379,18 +362,21 @@ function carSrc(i){const b=Math.floor(i/4)%9,e=i%4;return i===YOUR_CAR?'cars/pro
 function paintCar(){$('#car').src=carSrc(paint)}
 // every colour as a picture: turn the knob to look through them, press to choose
 function carPicker(back){
-  const it=[{label:'‹ Settings',icon:'Home',act:back}];
+  const it=[{label:'‹ Settings',icon:'Back',act:back}];
   const order=[YOUR_CAR].concat([...Array(36).keys()]);
   order.forEach(i=>{const b=Math.floor(i/4)%9,e=i%4;
     it.push({label:i===YOUR_CAR?'Your car':PAINT_NAMES[b],note:i===YOUR_CAR?'Protonic Blue · Black':BELT_NAMES[e]+' bonnet & roof',art:carSrc(i),
       act(){paint=i;store.set('paint',paint);paintCar();toast('Car picture: '+(i===YOUR_CAR?'your car':PAINT_NAMES[b]+', '+BELT_NAMES[e].toLowerCase()));back()}})});
-  openTiles('Car picture',it,order.indexOf(paint)+1,{cars:true,hint:'Turn to look through the colours · press to choose'});
+  openTiles('Car picture',it,order.indexOf(paint)+1,{cars:true});
 }
 paintCar();
 
 /* ---------- live data from the car ---------- */
 const D={};let miles=true,fahr=false;
 const MI=0.621371;
+// one colour per kind of thing, the same on every screen
+const COL={place:'#1c69d4',work:'#6a4cc4',saved:'#b98a00',voice:'#d9483b',type:'#5a6b80',charge:'#23884a',loo:'#0b7f95',recent:'#66758a',stop:'#c0392b',event:'#cf6d12',media:'#8e44ad',call:'#23884a',alert:'#cf6d12',journey:'#0b7f95',setup:'#5a6b80'};
+const clock=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const f=(v,d=0)=>v==null||isNaN(v)?'--':(+v).toFixed(d);
 const dist=km=>miles?km*MI:km, du=()=>miles?'mi':'km';
 const temp=c=>fahr?c*1.8+32:c, tu=()=>fahr?'°F':'°C';
@@ -448,12 +434,18 @@ function showPage(){
   $('#body').classList.toggle('wide',isWide);
   if(wasWide!==isWide){try{map&&map.resize();flat&&flat.invalidateSize();placeCamera()}catch(e){}}
   drawPanel();drawNowPlaying();drawHome();
+  if(!home)try{placeCamera()}catch(e){}
 }
 // the line at the top of every section: its name, and what the knob does there
 let jView=0;const JVIEWS=['Last 30 days','Efficiency','Recent trips'];
 const TITLES={Map:'Navigate',Info:'Settings',Alerts:'Phone alerts',Journey:'Journeys and costs',Chargers:'Chargers nearby'};
 function hasOptions(){const p=PAGES[page];return !!D.call||p==='Music'||p==='Map'||p==='Call'||p==='Info'||(p==='Chargers'&&(chargers.length>0||favChargers().length>0))||(p==='Alerts'&&(D.notes||[]).length>0)}
-function drawTitle(){const p=PAGES[page];H('#tabs',`<b>${TITLES[p]||p}</b><span><i>Press the knob</i> for ${hasOptions()?'options and Home':'the Home screen'}</span>`)}
+function drawTitle(){
+  const p=PAGES[page],t=TITLES[p]||p;
+  if(!menu){H('#tabs',`<b>${t}</b><span><i>Press the knob</i> ${D.call?(D.call.ongoing?'to hang up':'to answer or decline'):hasOptions()?'for options and Home':'for the Home screen'}</span>`);return}
+  const n=menu.items.length,sub=menu.title&&menu.title!==t?`<em>› ${esc(menu.title)}</em>`:'';
+  H('#tabs',`<b>${t}</b>${sub}<span>${menu.hint?esc(menu.hint):menu.wait?'one moment…':n>8?`<i>${menu.sel+1}</i> of ${n} · turn for more`:'<i>Turn</i> to choose · <i>press</i> to select'}</span>`);
+}
 // the car is under way: message text stays off the screen and long lists get shorter
 const moving=()=>(D.speedKmh||0)>3;
 const MOVING_ROWS=12;
@@ -463,7 +455,7 @@ function drawPanel(){
     const yours=yourChargers().slice(0,3),near=nearChargers(8).filter(n=>!isFavCharger(n.c)).slice(0,5-yours.length),list=yours.concat(near);
     const rows=list.length?list.map(n=>`<div class="al-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="al-t">${isFavCharger(n.c)?'★ ':''}${esc(n.c.name)}</div><div class="al-app" style="white-space:nowrap">${esc(chgNote(n))}</div></div>`).join(''):
       `<div style="color:var(--soft);font-size:20px">${pos?'Looking for charging points nearby…':'Waiting for the car\'s position.'}</div>`;
-    el.innerHTML=`<div class="frost"><h2>${yours.length?'Your chargers &amp; nearby':'Chargers nearby'}</h2><div class="al">${rows}</div><div class="hint">${list.length?'<b style="color:var(--hi)">Press the knob</b> for the nearest, or to save your own · ':''}${D.soc!=null?f(D.soc)+'% in the battery':''}</div></div>`;
+    el.innerHTML=`<div class="frost"><div class="al">${rows}</div><div class="hint">${list.length?'<b style="color:var(--hi)">Press the knob</b> for the nearest, or to save your own · ':''}${D.soc!=null?f(D.soc)+'% in the battery':''}</div></div>`;
   }else if(p==='Journey'){
     // three views along the top, chosen by turning the knob, each filling the panel: nothing below the fold
     const all=trips.slice();if(J&&J.km>0.3)all.unshift({start:J.start,km:J.km,kwh:J.kwh,now:true});
@@ -474,24 +466,24 @@ function drawPanel(){
     if(jView===0){
       const t=all.filter(x=>x.start>=now-30*day),km=t.reduce((a,x)=>a+x.km,0),kwh=t.reduce((a,x)=>a+x.kwh,0),cost=kwh*price,d=dist(km);
       const cell=(v,k)=>`<div class="js"><div class="v">${v}</div><div class="k">${k}</div></div>`;
-      body=`<div class="jg">${cell('£'+cost.toFixed(2),'cost to charge')+cell(f(d,0)+'<small>'+du()+'</small>','driven')+cell(d>1?Math.round(cost*100/d)+'<small>p/'+du()+'</small>':'--','per '+(miles?'mile':'km'))
+      body=`<div class="jg">${cell('£'+cost.toFixed(2),'cost to charge')+cell(f(d,0)+'<small>'+du()+'</small>','driven')+cell(d>1?Math.round(cost*100/d)+'<small>p</small>':'--','per '+(miles?'mile':'km'))
         +cell(kwh>0.3&&km>1?f(dist(km)/kwh,1)+'<small>'+du()+'/kWh</small>':'--','efficiency')+cell(f(kwh,0)+'<small>kWh</small>','energy used')+cell(t.length,'journeys')}</div>`;
     }else if(jView===1){
       const days=[];for(let i=13;i>=0;i--){const a=midnight-i*day;let km=0,kwh=0;for(const x of all)if(x.start>=a&&x.start<a+day){km+=x.km;kwh+=x.kwh}days.push({d:new Date(a),v:kwh>0.3&&km>1?dist(km)/kwh:null})}
       const vals=days.map(x=>x.v).filter(v=>v!=null),mx=Math.max(1,...vals)*1.15,avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,H0=150,W=34;
       const y=v=>(H0-v/mx*H0).toFixed(1);
-      const bars=days.map((x,i)=>`${x.v==null?'':`<rect x="${i*W+5}" y="${y(x.v)}" width="${W-10}" height="${(x.v/mx*H0).toFixed(1)}" rx="3" fill="${x.v>=avg?'#19a865':'#3d86f0'}"/><text x="${i*W+W/2}" y="${(+y(x.v)-4).toFixed(1)}" class="bv">${x.v.toFixed(1)}</text>`}<text x="${i*W+W/2}" y="${H0+17}" class="bd">${'SMTWTFS'[x.d.getDay()]}</text>`).join('');
+      const bars=days.map((x,i)=>`${x.v==null?'':`<rect x="${i*W+5}" y="${y(x.v)}" width="${W-10}" height="${(x.v/mx*H0).toFixed(1)}" rx="3" fill="${x.v>=avg?'#168a53':'#2f6fd0'}"/><text x="${i*W+W/2}" y="${(+y(x.v)+18).toFixed(1)}" class="bv">${x.v.toFixed(1)}</text>`}<text x="${i*W+W/2}" y="${H0+17}" class="bd">${'SMTWTFS'[x.d.getDay()]}</text>`).join('');
       const al=avg?`<line x1="0" x2="${14*W}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--muted)" stroke-dasharray="5 4"/>`:'';
-      body=`<div class="jk">${du()}/kWh each day, last 14 days${avg?' · dashed line: average '+avg.toFixed(1):''} · green beats it</div><svg viewBox="0 -4 ${14*W} ${H0+24}" class="jc">${al}${bars}</svg>`;
+      body=`<div class="jk">${du()}/kWh each day${avg?' · average '+avg.toFixed(1)+' (dashed), green beats it':''}</div><svg viewBox="0 -4 ${14*W} ${H0+24}" class="jc">${al}${bars}</svg>`;
     }else{
-      const rows=all.slice(0,4).map(r=>`<div class="jr"><div><b>${r.now?'This journey':new Date(r.start).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}</b><span>${f(dist(r.km),1)} ${du()} · £${(r.kwh*price).toFixed(2)}</span></div>
+      const rows=all.slice(0,4).map(r=>`<div class="jr"><div><b>${r.now?'This journey':new Date(r.start).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</b><span>${f(dist(r.km),1)} ${du()} · £${(r.kwh*price).toFixed(2)}</span></div>
         <div class="v">${r.km>0.5&&r.kwh>0.1?f(dist(r.km)/r.kwh,1)+'<small>'+du()+'/kWh</small>':'--'}</div></div>`).join('');
       body=rows||'<div class="jk">No journeys yet.</div>';
     }
-    el.innerHTML=`<div class="frost jv"><div class="jtabs">${tabs}</div><div class="jb">${body}</div><div class="hint" style="font-size:15px">Turn the knob to switch · cost is battery energy + 10% losses at ${f(price/1.1*100,0)}p/kWh</div></div>`;
+    el.innerHTML=`<div class="frost jv"><div class="jtabs">${tabs}</div><div class="jb">${body}</div><div class="hint">Turn to switch · cost at ${f(price/1.1*100,0)}p/kWh plus 10% losses</div></div>`;
   }else if(p==='Music'){
     const m=D.media,art=artUrl||'';
-    if(!m||!m.title){el.innerHTML=`<div class="frost"><h2>Music</h2><div style="color:var(--soft);font-size:18px">${D.mediaPermission===false?'Open the i3D app on your phone and finish the setup list to show what is playing.':'Nothing playing.'}</div>
+    if(!m||!m.title){el.innerHTML=`<div class="frost"><div style="color:var(--soft);font-size:18px">${D.mediaPermission===false?'Open the i3D app on your phone and finish the setup list to show what is playing.':'Nothing playing.'}</div>
       <div style="color:var(--muted);font-size:17px">Press the knob for radio, podcasts and the music apps on your phone.</div></div>`;return}
     const pct=m.dur>0?Math.min(100,m.pos/m.dur*100):0;
     el.innerHTML=`<div class="frost"><div class="src"><i class="${m.playing?'':'p'}"></i>${esc(m.app||'Music')} · ${m.playing?'Playing':'Paused'}</div>
@@ -502,17 +494,17 @@ function drawPanel(){
     const d=menuData(),people=d.contacts.concat(d.recentCalls.filter(r=>!knows(d.contacts,r.number)).map(r=>Object.assign({note:'recent'},r))).slice(0,5);
     const rows=people.length?people.map(x=>`<div class="al-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="al-t">${esc(x.name)}</div><div class="al-app">${(x.numbers||[]).length>1?x.numbers.length+' numbers':esc(x.note||'')}</div></div>`).join(''):
       `<div style="color:var(--soft);font-size:20px">${d.canSeeContacts?'No favourites or recent calls yet. Press the knob for all contacts.':'Open the i3D app on your phone and finish the setup list to call from here.'}</div>`;
-    el.innerHTML=`<div class="frost"><h2>Call</h2><div class="al">${rows}</div><div class="hint"><b style="color:var(--hi)">Press the knob</b> to choose who to call</div></div>`;
+    el.innerHTML=`<div class="frost"><div class="al">${rows}</div><div class="hint"><b style="color:var(--hi)">Press the knob</b> to choose who to call</div></div>`;
   }else if(p==='Alerts'){
     const n=D.notes||[];
-    const rows=n.length?n.slice(0,5).map(x=>`<div class="al-row"><div class="al-app">${esc(x.app)} · ${new Date(x.when).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div><div class="al-t">${esc(x.title||x.text)}</div>${x.title&&x.text&&!moving()?`<div class="al-x">${esc(x.text)}</div>`:''}</div>`).join(''):
-      `<div style="color:var(--soft);font-size:20px">${D.notes===null||D.notes===undefined?'Open the i3D app on your phone and finish the setup list to see your alerts here.':'No messages in the last day.'}</div>`;
-    el.innerHTML=`<div class="frost"><h2>Phone alerts</h2><div class="al">${rows}</div><div class="hint" style="font-size:15px">${moving()?'Message text is hidden while driving · press the knob to hear it':'Newest first · press the knob to hear or answer them'}</div></div>`;
+    const rows=n.length?n.slice(0,4).map(x=>richHtml(noteRow(x),false)).join(''):
+      `<div style="color:var(--soft);font-size:22px">${D.notes===null||D.notes===undefined?'Open the i3D app on your phone and finish the setup list to see your alerts here.':'No messages in the last day.'}</div>`;
+    el.innerHTML=`<div class="frost"><div class="rich">${rows}</div>${n.length?`<div class="hint">${moving()?'Text is hidden while driving · press the knob to hear it':'Press the knob to hear or answer'}</div>`:''}</div>`;
   }else if(p==='Info'){
     const [nm,sub]=carName();
-    el.innerHTML=`<div class="frost" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(180deg,transparent 50%,var(--bg) 64%);justify-content:flex-end">
+    el.innerHTML=`<div class="frost" style="background:linear-gradient(180deg,transparent 50%,var(--bg) 64%);justify-content:flex-end">
       <h2>${esc(nm)}</h2><div style="color:var(--soft)">${esc(sub)}</div>
-      <div class="hint" style="margin-top:6px;font-size:15px;color:var(--soft)">Press the knob for display, car picture and car checks</div></div>`;
+      <div class="hint" style="margin-top:6px;color:var(--soft)">Press the knob for display, car picture and car checks</div></div>`;
   }else el.innerHTML='';
 }
 const WX_SVG={
@@ -535,7 +527,7 @@ async function fetchWx(){
   setWxIcon();
 }
 /* tyre pressures: found by name among whatever tyre-related data the car sends, shown only when low */
-const TY_LOW=1.9,TY_BAD=1.6;
+const TY_LOW=2.0,TY_BAD=1.6;
 function tyreScan(){
   const out={};
   const walk=(o,path)=>{
@@ -772,7 +764,7 @@ function drawNowPlaying(){
 /* ---------- the menu: press the knob, turn to choose, press to select ---------- */
 const MENU_ROWS=7,MENU_IDLE_MS=20000;
 let menu=null,menuTimer=0,toastTimer=0;
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.hidden=true},3500)}
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.hidden=true},ms||3500)}
 // what the phone knows: places, people and videos. Asked for at most every 15 seconds, or fresh when a menu opens
 let menuCache=null,menuCacheAt=0;
 function menuData(fresh){
@@ -785,14 +777,13 @@ const sameNumber=(a,b)=>String(a).replace(/\D/g,'').slice(-9)===String(b).replac
 // whether one of these contacts has this number, under any of their numbers
 const knows=(list,number)=>list.some(c=>(c.numbers&&c.numbers.length?c.numbers:[c]).some(x=>sameNumber(x.number,number)));
 function openMenu(title,items,sel,wait){$('#toast').hidden=true;menu={title,items,sel:Math.min(sel||0,items.length-1),wait:!!wait,kind:'list'};drawMenu();menuAlive()}
-// a handful of options shown as cards, like the home screen - for choosing between a few things,
-// never for scrolling a long list of names (that stays a list, see openMenu)
-function openCardMenu(title,items,sel){$('#toast').hidden=true;menu={title,items,sel:Math.min(sel||0,items.length-1),kind:'cards'};drawMenu();menuAlive()}
-// big buttons with a coloured icon each, three across and two down, scrolling for more: easy to tell apart at a glance
+// big buttons with a coloured icon each, two rows, scrolling for more: easy to tell apart at a glance
 function openButtons(title,items,sel){$('#toast').hidden=true;menu={title,items,sel:Math.min(sel||0,items.length-1),kind:'buttons'};drawMenu();menuAlive()}
+// rows with a badge and two lines: messages, car checks
+function openRich(title,items,sel){$('#toast').hidden=true;menu={title,items,sel:Math.min(sel||0,items.length-1),kind:'rich'};drawMenu();menuAlive()}
 function closeMenu(){menu=null;clearTimeout(menuTimer);drawMenu()}
 // the now-playing screen stays up; the music tiles get longer than a list, since there is more to look at
-function menuAlive(){clearTimeout(menuTimer);const ms=menu&&menu.kind==='now'?0:menu&&menu.kind==='tiles'?45000:MENU_IDLE_MS;if(ms)menuTimer=setTimeout(closeMenu,ms)}
+function menuAlive(){clearTimeout(menuTimer);const ms=!menu||menu.kind==='now'?0:menu.wait?100000:menu.kind==='tiles'?45000:MENU_IDLE_MS;/* a slow lookup may take over a minute */if(ms)menuTimer=setTimeout(closeMenu,ms)}
 // the car only changes screen during the knob press itself, so the phone is told ahead of time when the
 // highlighted item is "Type a place", and the press then opens the car's letter wheel straight away
 let searchLit=false;
@@ -806,28 +797,23 @@ function drawMenu(){
   const ms=$('#msc'),full=!!menu&&(menu.kind==='tiles'||menu.kind==='now');
   if(ms.hidden===full)ms.hidden=!full;
   if(!menu){if(!el.hidden)el.hidden=true;return}
-  if(full){if(!el.hidden)el.hidden=true;drawMusicScreen();return}
+  if(full){if(!el.hidden)el.hidden=true;if(!home)drawTitle();drawMusicScreen();return}
   if(el.hidden)el.hidden=false;
-  if(menu.kind==='buttons'){
-    const n=menu.items.length,btns=menu.items.map((it,i)=>`<div class="btn${i===menu.sel?' on':''}${it.dim?' dim':''}"><div class="bi" style="--c:${it.c||'#1c69d4'}"><svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Near}</svg></div><div class="bt">${esc(it.label)}</div>${it.note?`<div class="bx">${esc(it.note)}</div>`:''}</div>`).join('');
-    H('#menu',`<div class="mt"><span>${esc(menu.title)}</span><small>${n>6?(menu.sel+1)+' of '+n+' · turn for more':'turn to choose · press to select'}</small></div><div class="btns">${btns}</div>`);
-    const on=$('#menu .btn.on');if(on)on.scrollIntoView({block:'nearest'});
-    return;
-  }
-  if(menu.kind==='cards'){
-    // a card flagged bl:1 (eg. Resume) is pinned to the bottom-left cell: fix the row count
-    // explicitly and give it a definite row, since grid-row:-1 only reaches the EXPLICIT grid
-    // and ignores auto-added rows - verified with a Playwright test before shipping this.
-    const rowN=Math.ceil(menu.items.length/2);
-    const cards=menu.items.map((it,i)=>`<div class="card${i===menu.sel?' on':''}${it.dim?' dim':''}"${it.bl?` style="grid-column:1;grid-row:${rowN}"`:''}><svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Settings}</svg><div><div class="ct">${esc(it.label)}</div>${it.note?`<div class="cx">${esc(it.note)}</div>`:''}</div></div>`).join('');
-    H('#menu',`<div class="mt"><span>${esc(menu.title)}</span><small>turn to choose · press to select</small></div><div class="cardbox${rowN>3?' tight':''}" style="grid-template-rows:repeat(${rowN},minmax(0,1fr))">${cards}</div>`);
-    const selCard=$('#menu .card.on');if(selCard)selCard.scrollIntoView({block:'nearest'});
+  if(!home)drawTitle();
+  if(menu.kind==='buttons'||menu.kind==='rich'){
+    const b=menu.kind==='buttons';
+    H('#menu',`<div class="${b?'btns':'rich'}"${b&&menu.items.length<=4?' style="--cols:2"':''}>${menu.items.map((it,i)=>(b?btnHtml:richHtml)(it,i===menu.sel)).join('')}</div>`);
+    const on=$('#menu .on');if(on)on.scrollIntoView({block:'nearest'});
     return;
   }
   const n=menu.items.length,first=Math.max(0,Math.min(n-MENU_ROWS,menu.sel-Math.floor(MENU_ROWS/2)));
   const rows=menu.items.slice(first,first+MENU_ROWS).map((it,i)=>`<div class="mi${first+i===menu.sel?' on':''}${it.dim?' dim':''}"><span>${esc(it.label)}</span>${it.more?'<b>›</b>':it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('');
-  H('#menu',`<div class="mt"><span>${esc(menu.title)}</span><small>${n>MENU_ROWS?(menu.sel+1)+' of '+n:'turn to choose · press to select'}</small></div>${rows}`);
+  H('#menu',rows);
 }
+// the coloured icon (or picture, or initial) used on every button and row
+const icHtml=it=>`<div class="ic" style="--c:${it.c||COL.place}">${it.initial?`<span class="in">${esc(String(it.initial===1?it.label:it.initial).charAt(0).toUpperCase())}</span>`:`<svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Near}</svg>`}${it.art?`<img class="${it.fav?'fv':''}" src="${esc(it.art)}" alt="" onerror="this.remove()">`:''}</div>`;
+const btnHtml=(it,on)=>`<div class="btn${on?' on':''}${it.dim?' dim':''}">${icHtml(it)}<div class="bt">${esc(it.label)}</div>${it.note?`<div class="bx">${esc(it.note)}</div>`:''}</div>`;
+const richHtml=(it,on)=>`<div class="rr${on?' on':''}${it.slim?' slim':''}${it.warn?' warn':''}">${it.slim?'':icHtml(it)}<div class="rx"><div class="rt">${esc(it.label)}</div>${it.sub?`<div class="rs">${esc(it.sub)}</div>`:''}</div>${it.right?`<div class="rn">${esc(it.right)}</div>`:''}</div>`;
 const backTo=(fn,label)=>({label:label||'‹ Back',act:fn});
 // every list starts the same way: the call, if there is one, then the way back to the Home screen
 function start(){
@@ -837,7 +823,7 @@ function start(){
   it.push({label:'‹ Home screen',act:goHome});
   return it;
 }
-const waiting=title=>openMenu(title,[{label:'Loading…',dim:1}],0,true);
+const waiting=title=>openMenu(title,[{label:title.startsWith('Listening')?'🎤 Speak now':'Loading…',dim:1},{label:'‹ Cancel',act:closeMenu}],0,true);
 function stopNav(){window.i3stopNav();N.navigationEnded()}
 function goTo(p){closeMenu();window.i3navigate(p.lat,p.lon,p.name);N.navStarted(p.lat,p.lon,p.name||'')}
 const said=x=>[x.app,x.title,x.text].filter(Boolean).join('. ');
@@ -859,13 +845,12 @@ function sectionMenu(){
 const THEMES=['auto','day','night'],THEME_NAMES={auto:'Automatic',day:'Day',night:'Night'};
 function settingsMenu(sel){
   const t=store.get('theme','auto'),b=Math.floor(paint/4)%9,e=paint%4,w=carChecks().filter(x=>x.warn);
-  const cards=[{label:'‹ Home screen',icon:'Home',act:goHome}];
-  const iDisplay=cards.length;
-  cards.push({label:'Display',icon:'Display',note:THEME_NAMES[t],act(){store.set('theme',THEMES[(THEMES.indexOf(t)+1)%3]);mapTheme();settingsMenu(iDisplay)}});
-  const iColour=cards.length;
-  cards.push({label:'Car picture',icon:'Car',note:paint===YOUR_CAR?'Your car: Protonic Blue · Black':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){carPicker(()=>settingsMenu(iColour))}});
-  cards.push({label:'Car checks',icon:'Alerts',note:w.length?'⚠ '+w[0].label+(w.length>1?' +'+(w.length-1):''):'all OK',act:checksMenu});
-  openCardMenu('Settings',cards,sel==null?(w.length?3:1):sel);
+  openButtons('Settings',[
+    {label:'Back',icon:'Back',c:COL.type,note:'home screen',act:goHome},
+    {label:'Display',icon:'Display',c:COL.place,note:THEME_NAMES[t],act(){store.set('theme',THEMES[(THEMES.indexOf(t)+1)%3]);mapTheme();settingsMenu(1)}},
+    {label:'Car picture',icon:'Car',c:COL.work,note:paint===YOUR_CAR?'your car':PAINT_NAMES[b]+' · '+BELT_NAMES[e],act(){carPicker(()=>settingsMenu(2))}},
+    {label:'Car checks',icon:w.length?'Warn':'Tick',c:w.length?COL.stop:COL.charge,note:w.length?w[0].label+(w.length>1?' +'+(w.length-1):''):'all OK',act:checksMenu}
+  ],sel==null?(w.length?3:1):sel);
 }
 // the car's own readings, each with a plain verdict; anything worth knowing about is marked and shown on Home
 const leaves=o=>{const out=[];const walk=(v,k)=>{if(v&&typeof v==='object'){for(const n in v)walk(v[n],n);return}if(typeof v==='number')out.push([k,v])};walk(o,'');return out};
@@ -875,9 +860,10 @@ function carChecks(){
   if(D.soc!=null)add('High-voltage battery',f(D.soc)+'%'+(D.soc<15?' · charge soon':''),D.soc<15);
   if(D.battery12v!=null){const v=D.battery12v,volts=v>5&&v<17,low=volts?v<12:v<60;   // some cars send volts, others a percentage
     add('12 V battery',(volts?f(v,1)+' V':f(v)+'%')+(low?' · low, get it checked':''),low)}
-  if(D.batteryC!=null)add('Battery temperature',f(temp(D.batteryC))+' '+tu()+(D.batteryC<5?' · cold: slower charging, less range':D.batteryC>40?' · hot':''),D.batteryC<5||D.batteryC>40);
+  if(D.batteryC!=null)add('Battery temperature',f(temp(D.batteryC))+' '+tu()+(D.batteryC<5?' · cold: slower charging, less range':D.batteryC>45?' · hot':''),D.batteryC>45);
+  // the i3 runs its rear tyres about half a bar higher than the front, so uneven means left against right
   const ty=tyreScan(),tv=Object.values(ty);
-  if(tv.length){const lo=Math.min(...tv),hi=Math.max(...tv);add('Tyres',tyreInfo()+(lo<2.0?' · one is low':hi-lo>0.3?' · uneven':''),lo<2.0||hi-lo>0.3)}
+  if(tv.length){const lo=Math.min(...tv),gap=(a,b)=>ty[a]!=null&&ty[b]!=null&&Math.abs(ty[a]-ty[b])>0.3,un=gap('fl','fr')||gap('rl','rr');add('Tyres',tyreInfo()+(lo<TY_LOW?' · one is low':un?' · uneven':''),lo<TY_LOW||un)}
   const open=k=>D[k]!=null?leaves(D[k]).filter(([n,v])=>v!==0&&v!==255&&!/lock/i.test(n)):null;
   const doors=open('w:doors'),boot=open('w:trunk');
   if(doors)add('Doors',doors.length?'open: '+doors.map(x=>nice(x[0])).join(', '):'all closed',doors.length&&moving());
@@ -888,16 +874,22 @@ function carChecks(){
   return c;
 }
 function checksMenu(){
-  const it=[backTo(()=>settingsMenu(3))];
-  carChecks().forEach(x=>it.push({label:(x.warn?'⚠ ':'')+x.label,note:x.note,dim:!x.warn}));
-  openMenu('Car checks',it,0);
+  const it=[Object.assign(backTo(()=>settingsMenu(3)),{slim:1})];
+  carChecks().forEach(x=>{const [v,...say]=String(x.note||'').split(' · ');
+    it.push({label:x.label,sub:say.join(' · '),right:v,icon:x.warn?'Warn':'Tick',c:x.warn?COL.stop:COL.charge,warn:x.warn})});
+  openRich('Car checks',it,0);
 }
-// a new warning while driving pops up once
-let warned='';
-function checkWarnings(){const w=carChecks().filter(x=>x.warn).map(x=>x.label).join(',');if(w&&w!==warned&&!menu)toast('⚠ '+w.split(',').join(' · ')+' – see Settings › Car checks');warned=w}
+// a new warning pops up once. If a list is open it waits until the list closes, so it isn't missed
+const warned=new Set();
+function checkWarnings(){
+  const w=carChecks().filter(x=>x.warn).map(x=>x.label);
+  warned.forEach(l=>{if(!w.includes(l))warned.delete(l)});
+  const fresh=w.filter(l=>!warned.has(l));if(!fresh.length||menu)return;
+  fresh.forEach(l=>warned.add(l));toast('⚠ '+fresh.join(' · ')+' – see Settings › Car checks',7000);
+}
 function navMenu(){
   const d=menuData(true),it=[],m=D.media,c=D.call;
-  const C={place:'#1c69d4',work:'#6a4cc4',saved:'#c99a06',voice:'#d9483b',type:'#5a6b80',charge:'#2e9e4f',loo:'#0f8fa8',recent:'#7d8794',stop:'#c0392b',event:'#e67e22',media:'#8e44ad'};
+  const C=COL;
   if(c&&c.ongoing)it.push({label:'Hang up',icon:'Call',c:C.stop,note:c.name||'',act(){N.hangup();closeMenu()}});
   else if(c)it.push({label:'Answer',icon:'Call',c:C.charge,note:c.name||'',act(){N.answer();closeMenu()}},{label:'Decline',icon:'Call',c:C.stop,act(){N.hangup();closeMenu()}});
   it.push({label:'Back',icon:'Back',c:'#5a6b80',note:'home screen',act:goHome});
@@ -911,7 +903,7 @@ function navMenu(){
   it.push({label:'Speak a place',icon:'Voice',c:C.voice,note:'say where',act(){hear('place')}});
   it.push({label:'Type a place…',icon:'Keyboard',c:C.type,note:'letter wheel',search:1,act(){closeMenu();N.search()}});
   const ev=D.event;
-  if(ev&&ev.where)it.push({label:ev.title,icon:'Calendar',c:C.event,note:new Date(ev.begin).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),act(){waiting('Finding '+ev.where.split(',')[0]);N.lookup(ev.where)}});
+  if(ev&&ev.where)it.push({label:ev.title,icon:'Calendar',c:C.event,note:new Date(ev.begin).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),act(){waiting('Finding '+ev.where.split(',')[0]);N.lookup(ev.where)}});
   const ch=nearestCharger();
   yourChargers().forEach(n=>it.push({label:n.c.name,icon:'Star',c:C.charge,note:'★ '+(chgNote(n)||'your charger'),act(){goTo({lat:n.c.lat,lon:n.c.lon,name:n.c.name})}}));
   if(ch)it.push({label:'Nearest charger',icon:'Chargers',c:C.charge,note:fmtD(ch.d*1.25)+' · '+ch.c.name,act(){goTo({lat:ch.c.lat,lon:ch.c.lon,name:ch.c.name||'Charger'})}});
@@ -936,16 +928,17 @@ function ring(c,number){
 const numNote=(c,note)=>(c.numbers||[]).length>1?c.numbers.length+' numbers':note;
 // top level: a few cards to choose between. The scrolling lists of names stay lists (recentsMenu, everyoneMenu).
 function callMenu(){
-  const d=menuData(true),cards=[{label:'‹ Home screen',icon:'Home',act:goHome}];
-  const missed=d.recentCalls.filter(r=>r.missed).length;
-  const top=d.contacts[0];
-  cards.push({label:'Recents',icon:'Recents',note:missed?missed+' missed':(top?top.name+' · favourite':'Favourites & recent'),act:recentsMenu});
-  if(d.everyone.length){
-    cards.push({label:'Speak a name',icon:'Voice',note:'voice',act(){hear('name')}});
-    cards.push({label:'All contacts',icon:'Recents',note:d.everyone.length+' people',act:everyoneMenu});
-  }else if(!d.canSeeContacts)cards.push({label:'All contacts',icon:'Recents',note:'finish setup on phone',dim:1});
-  cards.push({label:'Type a name…',icon:'Keyboard',note:'letter wheel',act(){closeMenu();N.search()}});
-  openCardMenu('Call',cards,1);
+  const d=menuData(true),missed=d.recentCalls.filter(r=>r.missed),it=[{label:'Back',icon:'Back',c:COL.type,note:'home screen',act:goHome}];
+  // the people most likely wanted, one press each: missed calls, then favourites, then the last few spoken to
+  const quick=[],add=(c,note)=>{if(quick.length<4&&!quick.some(q=>sameNumber(q.c.number,c.number)||q.c.name===c.name))quick.push({c,note})};
+  missed.forEach(c=>add(c,'missed call'));d.contacts.forEach(c=>add(c,numNote(c,'favourite')));d.recentCalls.forEach(c=>add(c,'recent'));
+  if(d.everyone.length)it.push({label:'Speak a name',icon:'Voice',c:COL.voice,note:'say who',act(){hear('name')}});
+  quick.forEach(q=>it.push({label:q.c.name,initial:1,c:q.note==='missed call'?COL.stop:COL.call,note:q.note,act(){ring(q.c)}}));
+  it.push({label:'Recents',icon:'Recents',c:COL.recent,note:missed.length?missed.length+' missed':'all recent calls',act:recentsMenu});
+  if(d.everyone.length)it.push({label:'All contacts',icon:'List',c:COL.place,note:d.everyone.length+' people',act:everyoneMenu});
+  else if(!d.canSeeContacts)it.push({label:'All contacts',icon:'List',c:COL.recent,note:'finish setup on phone',dim:1});
+  it.push({label:'Type a name…',icon:'Keyboard',c:COL.type,note:'letter wheel',search:1,act(){closeMenu();N.search()}});
+  openButtons('Call',it,1);       // never starts on a person: a double press on the Call card would ring them
 }
 // favourites, missed and recent calls together, nearest first - a scrollable list, not cards
 function recentsMenu(){
@@ -986,33 +979,34 @@ let phoneApps=null;       // the phone's music apps, as last listed by the phone
 function musicMenu(sel){musicTop(sel);N.musicOpen()}
 // the Music screen: at most eight buttons in two rows, so nothing is off the screen.
 // Back, Speak (any station or show), Radio, Podcasts, the two last things played, what's playing, phone apps
-function lastPlayed(){
+function lastPlayed(skip){
   let l=store.get('music.recent',[]);
   if(!l.length)l=[store.get('radio.recent',[])[0],store.get('pod.recent',[])[0]].filter(Boolean);
-  return l.slice(0,2);
+  return l.filter(x=>x.id!==skip).slice(0,2);
 }
 function musicTop(sel){
   const m=D.media,again=()=>musicMenu();
-  const it=[{label:'‹ Home',icon:'Home',act:goHome},
-    {label:'Speak',icon:'Voice',note:'a station or show',act(){hear('music')}},
-    {label:'Radio',icon:'Radio',note:'stations',act:()=>radioMenu()},
-    {label:'Podcasts',icon:'Podcast',note:'shows',act:()=>podcastMenu()}];
-  lastPlayed().forEach(x=>it.push({label:x.title,note:'played last · '+(x.kind==='station'?'radio':x.show||'podcast'),art:x.art||'',fav:x.kind==='station',
+  const it=[{label:'Back',icon:'Back',c:COL.type,note:'home screen',act:goHome},
+    {label:'Speak',icon:'Voice',c:COL.voice,note:'station or show',act(){hear('music')}},
+    {label:'Radio',icon:'Radio',c:COL.place,note:'stations',act:()=>radioMenu()},
+    {label:'Podcasts',icon:'Podcast',c:COL.media,note:'shows',act:()=>podcastMenu()}];
+  if(m&&m.title)it.push({label:'Now playing',icon:m.playing?'Play':'Pause',c:COL.charge,art:artUrl||'',note:m.title,act:()=>nowMenu(again)});
+  // what's already on the Now playing button isn't offered again
+  lastPlayed(m&&m.mine&&m.item?m.item.id:null).forEach(x=>it.push({label:x.title,note:x.kind==='station'?'radio':x.show||'podcast',art:x.art||'',fav:x.kind==='station',c:COL.recent,
     icon:x.kind==='station'?'Radio':'Podcast',act(){playItem(x,again)}}));
-  if(m&&m.title)it.push({label:'Now playing',icon:m.playing?'Play':'Pause',art:artUrl||'',note:m.title,act:()=>nowMenu(again)});
   const phone=D.mediaPermission!==false&&phoneApps&&phoneApps.length,video=menuData().videos.length;
-  if(phone)it.push({label:'Phone apps',icon:'Music',note:phoneApps.length+' apps',act:()=>phoneAppsMenu()});
-  if(video&&it.length<8)it.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
+  if(phone)it.push({label:'Phone apps',icon:'Music',c:COL.saved,note:phoneApps.length+' apps',act:()=>phoneAppsMenu()});
+  if(video&&it.length<8)it.push({label:'Video',icon:'Video',c:COL.stop,note:'parked only',act:videoMenu});
   openTiles('Music',it.slice(0,8),sel==null?2:sel,{top:true,big:true});
 }
 // Spotify, Amazon Music, BBC Sounds...: they only list their music for apps they approve,
 // so they're started on the phone and controlled from the car
 function phoneAppsMenu(sel){
-  const it=[{label:'‹ Music',icon:'Back',act:()=>musicMenu(3)}];
+  const it=[{label:'Back',icon:'Back',c:COL.type,note:'music',act:()=>musicMenu(3)}];
   (phoneApps||[]).forEach((label,i)=>{const name=String(label).replace(/ \(playing\)$/,''),on=/\(playing\)$/.test(label);
-    it.push({label:name,initial:1,note:on?'playing now':moving()?'pull over to choose':'start it on the phone',act(){waiting(name);N.musicPick(i)}})});
-  if(menuData().videos.length)it.push({label:'Video',icon:'Video',note:'parked only',act:videoMenu});
-  openTiles('Phone apps',it,sel==null?1:sel,{phone:true,big:true,hint:moving()?'Pull over to choose on your phone, then control it here':'Start one on your phone when parked, then control it here'});
+    it.push({label:name,initial:1,c:`hsl(${hue(name)},52%,38%)`,note:on?'playing now':moving()?'pull over to choose':'start it on the phone',act(){waiting(name);N.musicPick(i)}})});
+  if(menuData().videos.length)it.push({label:'Video',icon:'Video',c:COL.stop,note:'parked only',act:videoMenu});
+  openTiles('Phone apps',it,sel==null?1:sel,{phone:true,big:true,hint:moving()?'Pull over to choose on your phone':'Start one on your phone, then control it here'});
 }
 // the phone answers musicOpen and musicPick here
 window.i3music=function(r){
@@ -1152,30 +1146,21 @@ function tileHtml(it,i){
   const face=it.initial?`<span class="in">${esc(String(it.label).charAt(0).toUpperCase())}</span>`:`<svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Music}</svg>`;
   const img=it.art?`<img class="${it.fav?'fv':''}" src="${esc(it.art)}" alt="" onerror="this.remove()">`:'';
   const prog=it.prog?`<div class="tp"><b style="width:${Math.round(it.prog*100)}%"></b></div>`:'';
-  return `<div class="tile${i===menu.sel?' on':''}${it.dim?' dim':''}"${it.bl?' style="grid-column:1;grid-row:2"':''}><div class="ta" style="${g}">${face}${img}${prog}</div><div class="tt">${esc(it.label)}</div><div class="ts">${it.note?esc(it.note):'&nbsp;'}</div></div>`;
-}
-function chipHtml(it,i){
-  const h=hue(it.label),g=`--g1:hsl(${h},55%,44%);--g2:hsl(${(h+40)%360},60%,20%)`;
-  const face=it.initial?`<span class="in">${esc(String(it.label).charAt(0).toUpperCase())}</span>`:`<svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Music}</svg>`;
-  return `<div class="chip${i===menu.sel?' on':''}${it.dim?' dim':''}"><div class="ca" style="${g}">${face}</div><div><div class="tt">${esc(it.label)}</div>${it.note?`<div class="ts">${esc(it.note)}</div>`:''}</div></div>`;
-}
-function miniHtml(i){
-  const m=D.media||{},art=m.mine&&m.item&&m.item.art?m.item.art:artUrl;
-  return `<div class="mini${i===menu.sel?' on':''}">${art?`<img src="${esc(art)}" alt="">`:'<img alt="">'}<div><div class="tt">${esc(m.title||menu.items[i].label)}</div><div class="ts">${esc([m.artist,m.app].filter(Boolean).join(' · ')||'last playing')}</div></div><span class="st">${m.playing?'▶':'❚❚'}</span></div>`;
+  return `<div class="tile${i===menu.sel?' on':''}${it.dim?' dim':''}"><div class="ta" style="${g}">${face}${img}${prog}</div><div class="tt">${esc(it.label)}</div><div class="ts">${it.note?esc(it.note):'&nbsp;'}</div></div>`;
 }
 function drawMusicScreen(){
   if(menu.kind==='now'){drawNow();return}
-  const items=menu.items,hint=menu.hint||(menu.wait?'loading…':menu.top?'turn to choose · press to open':'turn to choose · press to select');
+  const items=menu.items;
   let body;
-  if(menu.rows){
-    body=`<div class="erows">${items.map((it,i)=>`<div class="erow${i===menu.sel?' on':''}${it.dim?' dim':''}">${it.art?`<img src="${esc(it.art)}" alt="">`:`<div class="ea"><svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Podcast}</svg></div>`}<div><div class="tt">${esc(it.label)}</div>${it.note?`<div class="ts">${esc(it.note)}</div>`:''}</div></div>`).join('')}</div>`;
-  }else{
-    const cell=tileHtml;
-    body=`<div class="tgrid${menu.big?' big':''}${menu.cars?' cars':''}">${items.map((it,i)=>it.mini?'':(it.group?`<div class="glabel">${esc(it.group)}</div>`:'')+cell(it,i)).join('')}</div>`;
-    const mi=items.findIndex(x=>x.mini);
-    if(mi>=0)body+=miniHtml(mi);
+  if(menu.big)body=`<div class="btns" style="--cols:4">${items.map((it,i)=>btnHtml(it,i===menu.sel)).join('')}</div>`;
+  else{
+    // the way back is a small button on the first line, beside the first heading, so the pictures get the room
+    const b=/^‹/.test(items[0]&&items[0].label||''),rest=b?1:0,lead=items[rest]&&items[rest].group;
+    const head=b?`<div class="thead"><span class="tb${menu.sel===0?' on':''}">${esc(items[0].label)}</span>${lead?`<span class="glabel">${esc(lead)}</span>`:''}</div>`:'';
+    if(menu.rows)body=`<div class="erows">${head}${items.map((it,i)=>i<rest?'':`<div class="erow${i===menu.sel?' on':''}${it.dim?' dim':''}">${it.art?`<img src="${esc(it.art)}" alt="">`:`<div class="ea"><svg viewBox="0 0 24 24">${ICON[it.icon]||ICON.Podcast}</svg></div>`}<div><div class="tt">${esc(it.label)}</div>${it.note?`<div class="ts">${esc(it.note)}</div>`:''}</div></div>`).join('')}</div>`;
+    else body=`<div class="tgrid${menu.cars?' cars':''}">${head}${items.map((it,i)=>i<rest?'':(it.group&&i>rest?`<div class="glabel">${esc(it.group)}</div>`:'')+tileHtml(it,i)).join('')}</div>`;
   }
-  H('#msc',`<div class="mh"><span>${esc(menu.title)}</span><small>${hint}</small></div>${body}`);
+  H('#msc',body);
   const on=$('#msc .on');if(on)on.scrollIntoView({block:'nearest'});
 }
 function drawNow(){
@@ -1187,8 +1172,7 @@ function drawNow(){
   const src=own?(it&&it.kind==='station'?'Radio · live':'Podcast'+(it&&it.show?' · '+it.show:'')):(m.app||'Music')+' · '+(m.playing?'playing':'paused');
   const dur=m.dur||0,pct=dur>0?Math.min(100,(m.pos||0)/dur*100):0;
   const btns=menu.items.map((b,i)=>`<div class="b${i===menu.sel?' on':''}"><div class="c"><svg viewBox="0 0 24 24">${ICON[b.icon]||ICON.Music}</svg></div><div class="l">${esc(b.label)}</div></div>`).join('');
-  H('#msc',`<div class="mh"><span>Now playing</span><small>turn to choose · press to select</small></div>
-    <div class="now"><div class="nart">${art?`<img src="${esc(art)}" alt="">`:`<svg viewBox="0 0 24 24">${ICON[it&&it.kind==='station'?'Radio':'Music']}</svg>`}</div>
+  H('#msc',`<div class="now"><div class="nart">${art?`<img src="${esc(art)}" alt="">`:`<svg viewBox="0 0 24 24">${ICON[it&&it.kind==='station'?'Radio':'Music']}</svg>`}</div>
     <div class="ni"><div class="ns">${esc(src)}</div><div class="nt">${esc(title)}</div><div class="na">${esc(sub)}</div>
     ${dur>0?`<div class="prog"><b style="width:${pct.toFixed(1)}%"></b></div><div class="times"><span>${mmss(m.pos||0)}</span><span>${mmss(dur)}</span></div>`:''}
     ${!own&&m.title?`<div class="na" style="font-size:18px;color:var(--muted)">To choose something else in ${esc(m.app||'this app')}, use your phone when parked</div>`:''}
@@ -1209,11 +1193,15 @@ window.i3press=function(){
   if(home){openCard(CARDS[homeSel]);return}
   sectionMenu();
 };
+const noteId=x=>x.when+'|'+(x.title||x.app);      // the phone drops a message's key once it's been cleared, so the key can't tell old from new
+const noteRow=x=>({label:x.title||x.app,sub:x.app+(!moving()&&x.title&&x.text?' · '+x.text:''),right:clock(x.when),initial:x.title||x.app,c:x.earlier?COL.recent:COL.alert});
 function alertsMenu(){
-  const it=start(),first=it.length,n=D.notes||[];
-  it.push({label:'Read the latest aloud',note:String(n.length),act(){readAlerts();closeMenu()}});
-  n.slice(0,6).forEach(x=>it.push({label:x.title||x.app,note:x.app,more:0,act(){noteMenu(x)}}));
-  it.push({label:'Close menu',act:closeMenu});openMenu('Phone alerts',it,first);
+  const n=(D.notes||[]).slice(0,10),it=[];
+  if(D.call)start().slice(0,-1).forEach(x=>it.push(Object.assign(x,{slim:1})));
+  it.push({label:'‹ Home screen',slim:1,act:goHome},{label:'Read the latest aloud',slim:1,act(){readAlerts();closeMenu()}});
+  const first=it.length;
+  n.forEach(x=>it.push(Object.assign(noteRow(x),{act(){noteMenu(x)}})));
+  openRich('Phone alerts',it,D.call?0:first);
 }
 // one message: hear it, answer it, or clear it from the phone
 const QUICK=['Driving, will call you later','On my way','OK, thanks'];
@@ -1269,10 +1257,10 @@ window.i3found=function(r){
 let seenNotes=null,banner=null;
 function drawBanner(){
   const n=D.notes||[],el=$('#banner');
-  if(seenNotes===null){if(D.notes)seenNotes=new Set(n.map(x=>x.key||x.when))}
-  else{const fresh=n.find(x=>!seenNotes.has(x.key||x.when));n.forEach(x=>seenNotes.add(x.key||x.when));
+  if(seenNotes===null){if(D.notes)seenNotes=new Set(n.map(x=>noteId(x)))}
+  else{const fresh=n.find(x=>!seenNotes.has(noteId(x)));n.forEach(x=>seenNotes.add(noteId(x)));
     if(fresh&&!D.call)banner={x:fresh,until:Date.now()+9000}}
-  if(banner&&(Date.now()>banner.until||D.call||!n.some(x=>(x.key||x.when)===(banner.x.key||banner.x.when))))banner=null;
+  if(banner&&(Date.now()>banner.until||D.call||!n.some(x=>(noteId(x))===noteId(banner.x))))banner=null;
   if(!banner||menu){if(!el.hidden)el.hidden=true;return}
   const x=banner.x;if(el.hidden)el.hidden=false;
   H('#banner',`<div><div class="ba">${esc(x.title||x.app)}</div><div class="bx">${esc(x.title?x.app:'')}${!moving()&&x.text?(x.title?' · ':'')+esc(x.text):''}</div></div><div class="bk">Press the knob</div>`);
@@ -1303,6 +1291,8 @@ const ICON={
   Back15:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4 4.5v4h4"/><path d="M11 10v5M14 15l1.5-5"/>',
   Fwd30:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M20 4.5v4h-4"/><path d="M10 10v5M13 15l1.5-5"/>',
   Heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  Tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  Warn:'<path d="M12 4L2.8 20h18.4zM12 10v4.5M12 17.2v.1"/>',
   Stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>',
   List:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   Recents:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l4 2"/>',
@@ -1319,10 +1309,11 @@ const ICON={
   Battery:'<rect x="2.5" y="8" width="17" height="8" rx="1.5"/><path d="M19.5 10.5h2v3h-2z" fill="currentColor"/><path d="M6 10.5v3M9 10.5v3" stroke-width="1.6"/>'
 };
 // your car is the tall card on the left, then six: Places (navigation and chargers together) and the rest
+const HOME_COL={Places:COL.place,Call:COL.call,Alerts:COL.alert,Music:COL.media,Journey:COL.journey,Settings:COL.setup};
 const CARDS=['Car','Places','Call','Alerts','Music','Journey','Settings'];
 function cardLine(k){
   const m=D.media,c=D.call,n=(D.notes||[]).length;
-  if(k==='Places'){const d=menuData(),y=yourChargers()[0],ch=nearestCharger();if(!route)return [(d.places[0]||{}).name,y&&pos?'★ '+y.c.name:ch?'chargers '+fmtD(ch.d*1.25):'chargers','toilets'].filter(Boolean).join(' · ')}
+  if(k==='Places'){const d=menuData(),y=yourChargers()[0],ch=nearestCharger();if(!route)return [(d.places[0]||{}).name,y&&pos?'★ '+y.c.name:ch?'charger '+fmtD(ch.d*1.25):'chargers'].filter(Boolean).join(' · ')}
   if(k==='Navigate'||k==='Places')return route?'Route running · '+($('#eArr').textContent!=='--'?'arrive '+$('#eArr').textContent:'press to change'):'Places, chargers, addresses';
   if(k==='Call')return c?(c.ongoing?'On call · ':'Ringing · ')+(c.name||'Unknown'):D.missed?D.missed+' missed call'+(D.missed>1?'s':''):'Favourites, recent, contacts';
   if(k==='Music')return m&&m.title?m.title:'Choose something to play';
@@ -1332,7 +1323,7 @@ function cardLine(k){
   if(k==='Chargers'){const y=yourChargers()[0];if(y&&pos)return '★ '+y.c.name+' · '+fmtD(y.d*1.25);const n=nearestCharger();return n?fmtD(n.d*1.25)+' · '+n.c.name:'Charging points nearby'}
   if(k==='Journey'){const t=todayTotals();return t.km>0.2?'Today '+f(dist(t.km),0)+' '+du()+' · £'+t.cost.toFixed(2):'Trips and what they cost'}
   const last=(D.notes||[])[0];
-  return last?(last.title||last.app)+' · '+new Date(last.when).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'No messages today';
+  return last?(last.title||last.app)+' · '+new Date(last.when).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'No messages today';
 }
 function drawHome(){
   const el=$('#home');
@@ -1340,20 +1331,20 @@ function drawHome(){
   const tabs=$('#tabs'),ht=$('#hometitle');if(tabs.hidden!==home){tabs.hidden=home;ht.hidden=!home}
   if(!home)drawTitle();
   if(!home)return;
-  const n=(D.notes||[]).length,badge=k=>k==='Alerts'?n:k==='Call'?(D.missed||0):0;
+  const n=(D.notes||[]).filter(x=>!x.earlier).length,badge=k=>k==='Alerts'?n:k==='Call'?(D.missed||0):0;
   // while a route is running, the next turn stays in view above the cards
   H('#hometitle','<span class="wm">i3<b>D</b></span> '+(route&&!$('#turn').hidden?`arrive <b>${esc($('#eArr').textContent)}</b> · ${esc($('#eRem').textContent)} to go`:'Turn the knob to choose · press to open'));
   H('#home',CARDS.map((k,i)=>{
     const on=i===homeSel?' on':'';
     if(k==='Car'){
-      const soc=D.soc,rng=D.rangeKm;
+      const soc=D.soc,rng=D.rangeKm;     // despite its name, the car sends the range in the units it displays
       return `<div class="card tall carc${on}"><div><div class="cl">Battery</div><div class="cs num">${soc!=null?f(soc):'--'}<small>%</small></div></div><img src="${esc($('#car').src)}" alt="">
-        <div><div class="cbar"><b style="width:${soc!=null?Math.max(2,Math.min(100,soc)):0}%"></b></div><div class="crow"><span>Range <b>${rng!=null?f(dist(rng))+' '+du():'--'}</b></span><span>Outside <b>${D.ambientC!=null?f(temp(D.ambientC))+'°':'--'}</b></span></div></div></div>`;
+        <div><div class="cbar"><b style="width:${soc!=null?Math.max(2,Math.min(100,soc)):0}%"></b></div><div class="crow"><span>Range <b>${rng!=null?f(rng)+' '+du():'--'}</b></span><span>Outside <b>${D.ambientC!=null?f(temp(D.ambientC))+'°':'--'}</b></span></div></div></div>`;
     }
     if(k==='Places'&&route&&!$('#turn').hidden){
       return `<div class="card navc${on}"><div><div class="ct">To ${esc(route.name||'destination')}</div><div class="nt"><svg viewBox="0 0 48 48">${$('#arrow').outerHTML}</svg><div class="nd num">${esc($('#turnD').textContent)}</div></div><div class="nx">${esc($('#turnI').textContent)}</div></div></div>`;
     }
-    const face=k==='Places'?`<svg viewBox="0 0 24 24">${ICON.Navigate}</svg>`:k==='Music'&&D.media&&D.media.title&&artUrl?`<img class="cart" src="${esc(artUrl)}" alt="" onerror="this.remove()">`:`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
+    const face=icHtml({icon:k==='Places'?'Navigate':k,c:HOME_COL[k],art:k==='Music'&&D.media&&D.media.title?artUrl:''});
     return `<div class="card${on}">${face}${badge(k)?`<span class="cb">${badge(k)}</span>`:''}<div><div class="ct">${k}</div><div class="cx">${esc(cardLine(k))}</div></div></div>`;
   }).join(''));
 }
@@ -1362,7 +1353,7 @@ function openCard(k){
   home=false;page=PAGES.indexOf(k==='Navigate'?'Map':k==='Settings'?'Info':k);showPage();
   if(D.call&&k==='Call')sectionMenu();else if(k==='Navigate')navMenu();else if(k==='Call')callMenu();else if(k==='Chargers'&&(chargers.length||favChargers().length))chargersMenu();
   else if(k==='Music'){if(D.media&&D.media.title&&D.media.playing){musicTop();N.musicOpen();nowMenu(()=>musicMenu())}else musicMenu()}
-  else if(k==='Settings')settingsMenu();
+  else if(k==='Settings')settingsMenu();else if(k==='Alerts'&&(D.notes||[]).length)alertsMenu();
 }
 window.i3hidden=function(){closeMenu()};
 setWxIcon();
@@ -1385,7 +1376,8 @@ function render(){
   H('#rEco',sm(eco!=null?f(dist(eco),1):'--',du()));
   H('#jDist',sm(J?f(dist(J.km),1):'--',du()));
   H('#jEff',sm(k?(miles?f(k*MI,1):f(100/k,1)):'--',miles?'mi/kWh':'kWh/100'));
-  H('#jAvg',D.avgConsumption!=null?sm(f(D.avgConsumption,1),/MI/i.test(String(D.avgConsumptionUnit))?'mi/kWh':'kWh/100'):'--');
+  const av=D.avgConsumption>0?(/MI|MPKWH/i.test(String(D.avgConsumptionUnit||''))?D.avgConsumption/MI:100/D.avgConsumption):null;    // km per kWh
+  H('#jAvg',av?sm(miles?f(av*MI,1):f(100/av,1),miles?'mi/kWh':'kWh/100'):'--');
   T('#wx',D.ambientC!=null?f(temp(D.ambientC))+'°':'--');
   if(PAGES[page]==='Chargers'||PAGES[page]==='Music'||PAGES[page]==='Info'||PAGES[page]==='Alerts')drawPanel();
   drawHome();
@@ -1505,7 +1497,7 @@ function onPosition(lat,lon,hd){
   pos=p;
   fetchLimit();fetchChargers();
   if(hd!=null&&!isNaN(hd))heading=((hd%360)+360)%360; // already turned into a compass bearing on the phone
-  placeCamera();
+  if(!home&&!(menu&&(menu.kind==='tiles'||menu.kind==='now')))placeCamera();      // no point moving a map that's covered
   if(flat)S($('.puck svg'),'transform','rotate('+Math.round(heading)+'deg)');
   if(Date.now()-lastSaved>60000){lastSaved=Date.now();store.set('lastPos',pos)}
   if(route)navUpdate();
@@ -1654,7 +1646,7 @@ function navUpdate(){
     if(dn<=60&&!spoken[key+'b']){spoken[key+'b']=1;N.speak(txt)}
   }
   const remSec=route.dur*rem/route.total;
-  $('#eArr').textContent=new Date(Date.now()+remSec*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('#eArr').textContent=new Date(Date.now()+remSec*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   $('#eRem').textContent=fmtD(rem);
   if(D.soc!=null){const arr=D.soc-(rem/1000/kmPerKwh())/USABLE_KWH*100;$('#eBat').textContent=f(Math.max(0,arr))+'%';$('#eBat').style.color=arr<10?'var(--bad)':arr<20?'var(--warn)':'var(--good)'}
 }

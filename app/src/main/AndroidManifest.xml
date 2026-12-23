@@ -8,6 +8,9 @@
     <!-- Run the Foreground Notification to stay in memory -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- granted at install; lets the "connected device" service run without the Nearby devices permission,
+         instead of falling back to "data sync", which Android stops after 6 hours a day -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
